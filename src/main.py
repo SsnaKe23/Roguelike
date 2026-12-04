@@ -1,6 +1,7 @@
 import pygame
 import sys
 from entity import Player, Enemy
+from map import djikstra, test_map
 
 MAP_WIDTH = 20
 MAP_HEIGHT = 20
@@ -9,12 +10,6 @@ TILE_SIZE = 32
 SCREEN_WIDTH = MAP_WIDTH*TILE_SIZE
 SCREEN_HEIGHT = MAP_HEIGHT*TILE_SIZE+90
 FPS = 60
-
-test_map = [[0 for _ in range(MAP_WIDTH)] for _ in range(MAP_HEIGHT)]
-test_map[5][5] = 1
-test_map[5][6] = 1
-test_map[6][5] = 1
-test_map[12][14] = 1
 
 COLOR_BG = (20, 20, 25)        # Ciemne tło
 COLOR_FLOOR = (50, 50, 60)     # Podłoga
@@ -30,9 +25,11 @@ pygame.display.set_caption("Roguelike")
 clock = pygame.time.Clock()
 
 map = test_map
+
 player = Player(20, "Snake", 0, 0)
 wrog_01 = Enemy(10, "Szkielet", 5,10)
-enemies = [wrog_01]
+wrog_02 = Enemy(10, "Szkielet", 5,11)
+enemies = [wrog_01, wrog_02]
 
 def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies = list[Enemy]):
     screen.fill(COLOR_BG)
@@ -81,16 +78,18 @@ def main():
                     player_acted = player.move(0, -1, map, enemies)
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     player_acted = player.move(0, 1, map, enemies)
-                    #player.take_damage(5)
                 elif event.key in (pygame.K_LEFT, pygame.K_a):
                     player_acted = player.move(-1, 0, map, enemies)
                 elif event.key in (pygame.K_RIGHT, pygame.K_d):
                     player_acted = player.move(1, 0, map, enemies)
 
                 if player_acted:
+                    djikstra_map=djikstra(test_map, player, enemies)
+                    #print(*djikstra_map, sep="\n")
                     enemies[:] = [e for e in enemies if e.hp > 0]
                     for enemy in enemies:
-                        print(enemy.name)
+                        enemy.move(djikstra_map, player)
+                        djikstra_map=djikstra(test_map, player, enemies)
                     
 
 
