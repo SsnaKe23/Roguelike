@@ -1,10 +1,10 @@
 import pygame
 import sys
 from entity import Player, Enemy
-from map import djikstra, test_map
+from map import djikstra, map_gen, first_empty
 
-MAP_WIDTH = 20
-MAP_HEIGHT = 20
+MAP_WIDTH = 30
+MAP_HEIGHT = 25
 TILE_SIZE = 32
 
 SCREEN_WIDTH = MAP_WIDTH*TILE_SIZE
@@ -24,12 +24,16 @@ screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Roguelike")
 clock = pygame.time.Clock()
 
-map = test_map
+pygame.font.init()  # inicjalizacja modułu czcionek
+font_ui = pygame.font.SysFont("arial", 20, bold=False)
 
-player = Player(20, "Snake", 0, 0)
-wrog_01 = Enemy(10, "Szkielet", 5,10)
-wrog_02 = Enemy(10, "Szkielet", 5,11)
-enemies = [wrog_01, wrog_02]
+map = map_gen(MAP_WIDTH, MAP_HEIGHT)
+empty_x, empty_y = (first_empty(map))
+
+player = Player(20, "Snake", empty_x, empty_y)
+#wrog_01 = Enemy(10, "Szkielet", 5,10)
+#wrog_02 = Enemy(10, "Szkielet", 5,11)
+enemies = []
 
 def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies = list[Enemy]):
     screen.fill(COLOR_BG)
@@ -42,6 +46,8 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
                 color = COLOR_WALL
             elif map[y][x]==0:
                 color = COLOR_FLOOR
+            elif map[y][x]==2:
+                color=COLOR_ENEMY
 
             pygame.draw.rect(screen, color, rect)
 
@@ -62,6 +68,14 @@ def draw_UI(screen: pygame.Surface, player: Player):
         rect=pygame.Rect(SCREEN_WIDTH-heart_width-offset-(heart_width+offset)*i,MAP_HEIGHT*TILE_SIZE+offset, heart_width, heart_width)
         pygame.draw.rect(screen, COLOR_HEART, rect)
 
+def draw_tekst(screen: pygame.Surface, text: str, x: int, y:int, color=(255,255,255), font=font_ui):
+    text_surface = font.render(text, True, color)
+    screen.blit(text_surface, (x, y))
+
+def draw_djikstra(screen: pygame.Surface, map: list[list[int]]):
+    for y in range(MAP_HEIGHT):
+        for x in range(MAP_WIDTH):
+            draw_tekst(screen, str(map[y][x]), x*TILE_SIZE, y*TILE_SIZE)
 
 def main():
     running = True
@@ -84,17 +98,19 @@ def main():
                     player_acted = player.move(1, 0, map, enemies)
 
                 if player_acted:
-                    djikstra_map=djikstra(test_map, player, enemies)
+                    djikstra_map=djikstra(map, player, enemies)
                     #print(*djikstra_map, sep="\n")
                     enemies[:] = [e for e in enemies if e.hp > 0]
                     for enemy in enemies:
                         enemy.move(djikstra_map, player)
-                        djikstra_map=djikstra(test_map, player, enemies)
+                        djikstra_map=djikstra(map, player, enemies)
                     
 
 
         draw_game(screen, map, player, enemies)
         draw_UI(screen, player)
+        djikstra_map=djikstra(map, player, enemies)
+        draw_djikstra(screen, djikstra_map)
         pygame.display.flip()
 
         clock.tick(FPS)

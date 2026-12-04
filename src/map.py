@@ -1,10 +1,90 @@
 from entity import Player, Enemy
+from random import randint
 
-test_map = [[0 for _ in range(20)] for _ in range(20)]
-test_map[5][5] = 1
-test_map[5][6] = 1
-test_map[6][5] = 1
-test_map[12][14] = 1
+def map_gen(width:int, height:int)->list[list[int]]:
+    empty_sum = 0
+    min_w = 4
+    min_h = 4
+    max_w = 7
+    max_h = 7
+    map = [[1 for _ in range(width)] for _ in range(height)]
+    centers = []
+
+    #generuję top left i bottom right narożnik pokoju
+    x1 = randint(1, width-max_w-1)
+    y1 = randint(1, height-max_h-1)
+
+    x2 = randint(x1+min_w, width-2)
+    y2 = randint(y1+min_h, height-2)
+
+    while x2>x1+max_w:
+        x2 = randint(x1+min_w, width-2)
+
+    while y2>y1+max_h:
+        y2 = randint(y1+min_h, height-2)
+
+    for x in range(x1,x2+1):
+        for y in range(y1, y2+1):
+            map[y][x]=0
+    centers.append((x1+(x2-x1)//2,y1+(y2-y1)//2))
+
+    for _ in range(200):
+        #generuję top left i bottom right narożnik pokoju
+        x1 = randint(1, width-min_w-2)
+        y1 = randint(1, height-min_h-2)
+
+        x2 = randint(x1+min_w, width-2)
+        y2 = randint(y1+min_h, height-2)
+
+        #sprawdzam czy obszar zawiera wyłącznie ściany (obranówki pokoju też)
+        all_walls = True
+        for x in range(x1-1,x2+2):
+            for y in range(y1-1, y2+2):
+                if map[y][x]!=1:
+                    all_walls=False
+
+        #wypełniam pokój pustką, jeśli poprzednie prawdziwe
+        if all_walls:
+            for x in range(x1,x2+1):
+                for y in range(y1, y2+1):
+                    map[y][x]=0
+            centers.append((x1+(x2-x1)//2,y1+(y2-y1)//2))
+
+    centers.sort()
+
+    for center in centers:
+        map[center[1]][center[0]]=1
+
+    for i in range(0, len(centers)-1):
+        x1 = centers[i][0]
+        x2 = centers[i+1][0]
+        y1 = centers[i][1]
+        y2 = centers[i+1][1]
+
+        x_left = min(x1,x2)
+        x_right = max(x1,x2)
+
+        if x_left == centers[i][0]:
+            y_left = centers[i][1]
+        else:
+            y_left = centers[i+1][1]
+
+        for x in range(x_left, x_right+1):
+            map[y_left][x]=0
+
+        y_up = max(y1, y2)
+        y_down = min(y1,y2)
+
+        for y in range(y_down, y_up+1):
+            map[y][x_right]=0
+
+    return map
+
+def first_empty(map: list[list[int]])->tuple[int, int]:
+    for x in range(1, len(map[0])-1):
+        for y in range(1, len(map)-1):
+            if map[y][x]==0:
+                return(x,y)
 
 def djikstra(map: list[list[int]], player: Player, enemies: list[Enemy]):
     djikstra_map = [[float('inf') for _ in range(len(map[0]))] for _ in range(len(map))]
