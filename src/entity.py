@@ -1,46 +1,63 @@
+import json
+
+with open("data/entity.json", "r", encoding="utf-8") as data_file:
+    GAME_DATA = json.load(data_file)
+
+class Weapon():
+    def __init__(self, name: str, damage: int) -> None:
+        self.name = name
+        self.damage = damage
+
+def make_weapon(weapon_id: str):
+    preset = GAME_DATA["weapons"][weapon_id]
+    return Weapon(preset["name"], preset["damage"])
+
 class Player():
-    def __init__(self, hp: int, name: str, x: int, y: int) -> None:
+    def __init__(self, hp: int, name: str, x: int, y: int, weapon:Weapon=Weapon("fist", 1)) -> None:
         self.hp = hp
         self.name = name
         self.position=[x,y]
-        self.weapon = None
+        self.weapon = weapon
         self.equipment = []
+        self.level=1
+        self.alive=True
 
     def move(self, x: int, y: int, map: list[list[int]], enemies) ->bool:
         if self.position[1]+y>=0 and self.position[1]+y<len(map) and self.position[0]+x>=0 and self.position[0]+x<len(map[0]):
             for enemy in enemies:
                 if enemy.position[0]==self.position[0]+x and enemy.position[1]==self.position[1]+y:
-                    print(f"Bijesz {enemy.name} za {5} punktów obrażeń!")
-                    enemy.take_damage(5)
+                    com=(f"Bijesz {enemy.name} za {self.weapon.damage} punktów obrażeń!")
+                    enemy.take_damage(self.weapon.damage)
                     if enemy.hp<=0:
-                        print(f"Pokonujesz {enemy.name}!")
+                        com=(f"Pokonujesz {enemy.name}!")
                         enemies.remove(enemy)
-                    return True
+                    return True, com
             
             if map[self.position[1]+y][self.position[0]+x]==0:
                 self.position[0]+=x
                 self.position[1]+=y
-                return True
+                return True, ""
             print("ruch nielegalny")
-            return False
+            return True, ""
         else: 
             print("ruch nielegalny")
-            return False
+            return True, ""
 
     def take_damage(self, number: int):
-        print(f"Otrzymales {number} obrażeń")
         self.hp-=number
+        return f"Otrzymales {number} obrażeń"
 
 class Enemy():
-    def __init__(self, hp: int, name: str, x: int, y: int) -> None:
+    def __init__(self, hp: int, name: str, x: int, y: int, weapon:Weapon=Weapon("fist", 1)) -> None:
         self.hp = hp
         self.name = name
         self.position=[x,y]
-        self.weapon = None
+        self.weapon = weapon
     def take_damage(self, number: int):
         self.hp-=number
 
-    def move(self, map: list[list[int]], player: Player):
+    def move(self, map: list[list[int]], player: Player) -> str:
+        comm = ""
         x=self.position[0]
         y=self.position[1]
         opcje = []
@@ -58,7 +75,7 @@ class Enemy():
 
         minimum = min(opcje)
         if minimum == 0:
-            player.take_damage(5)
+            comm = player.take_damage(self.weapon.damage)
         elif map[y][x-1] == minimum:
             self.position = [x-1, y]
         elif map[y][x+1] == minimum:
@@ -67,11 +84,12 @@ class Enemy():
             self.position = [x, y-1]
         else:
             self.position = [x, y+1]
+        return comm
 
-class Weapon():
-    def __init__(self, name: str, damage: int) -> None:
-        self.name = name
-        self.damage = damage
+
+def make_enemy(enemy_id: str, x: int, y:str):
+    preset = GAME_DATA["enemies"][enemy_id]
+    return Enemy(preset["hp"], preset["name"], x, y, make_weapon(preset["weapon"]))
 
 class Ring():
     def __init__(self, name: str, ability)->None:

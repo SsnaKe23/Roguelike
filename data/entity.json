@@ -1,0 +1,16 @@
+{
+    "weapons":{
+        "sword":{
+            "name":"Miecz",
+            "damage":10
+        }
+    },
+
+    "enemies":{
+        "skeleton": {
+            "name": "Szkielet",
+            "hp": 10,
+            "weapon": "sword"
+        }
+    }
+}
