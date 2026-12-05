@@ -92,8 +92,8 @@ def djikstra(map: list[list[int]], player: Player, enemies: list[Enemy]):
         for x in range(0, len(map[0])):
             if map[y][x]==1:
                 djikstra_map[y][x]="x"
-    for enemy in enemies:
-        djikstra_map[enemy.position[1]][enemy.position[0]]="x"
+    # for enemy in enemies:
+    #     djikstra_map[enemy.position[1]][enemy.position[0]]="x"
     djikstra_map[player.position[1]][player.position[0]]=0
 
     def djikstra_rek(map: list[list[int]], x, y, i=0):

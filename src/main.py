@@ -11,7 +11,7 @@ TILE_SIZE = 32
 SCREEN_WIDTH = MAP_WIDTH*TILE_SIZE
 SCREEN_HEIGHT = MAP_HEIGHT*TILE_SIZE+90
 FPS = 60
-ENEMY_DELAY = 150
+ENEMY_DELAY = 75
 
 COLOR_BG = (20, 20, 25)        # Ciemne tło
 COLOR_FLOOR = (50, 50, 60)     # Podłoga
@@ -35,10 +35,12 @@ map = map_gen(MAP_WIDTH, MAP_HEIGHT)
 empty_x, empty_y = (first_empty(map))
 
 miecz_01 = make_weapon("sword")
-player = Player(20, "Snake", empty_x, empty_y, miecz_01)
+player = Player(20, "Snake", 5, empty_x, empty_y, miecz_01)
 enemies = []
 enemies_queue = []
 last_enemy_move_time = 0
+
+player.level=5
 
 djikstra_map=djikstra(map, player, enemies)
 
@@ -86,7 +88,11 @@ def draw_UI(screen: pygame.Surface, player: Player):
         layer=i//10
         rect=pygame.Rect(SCREEN_WIDTH-heart_width-offset-(heart_width+offset)*i+layer*(10*(heart_width+offset)),MAP_HEIGHT*TILE_SIZE+offset+layer*(heart_width+offset), heart_width, heart_width)
         pygame.draw.rect(screen, COLOR_HEART, rect)
-    draw_tekst(screen, f"Gracz: {player.name} {' '*4} Poziom: {player.level} {' '*4} Broń: {player.weapon.name} - {player.weapon.damage}", offset, MAP_HEIGHT*TILE_SIZE+offset)
+    if player.attacked==False:
+        text_attacked = "(A)"
+    else:
+        text_attacked = ""
+    draw_tekst(screen, f"Gracz: {player.name} {' '*4} Poziom: {player.level} {' '*4} Broń: {player.weapon.name} - {player.weapon.damage} {' '*4} Ruchy: {player.speed_left}/{player.speed} {text_attacked}", offset, MAP_HEIGHT*TILE_SIZE+offset)
     draw_tekst(screen, COMM, offset, MAP_HEIGHT*TILE_SIZE+offset+20)
 
 def draw_tekst(screen: pygame.Surface, text: str, x: int, y:int, color=(255,255,255), font=font_ui):
@@ -102,6 +108,7 @@ def main():
     global COMM
     global enemies_queue
     running = True
+    current_enemy_steps = 0 
     while running:
         current_time = pygame.time.get_ticks()
         for event in pygame.event.get():
@@ -109,28 +116,44 @@ def main():
                 running = False
 
             elif event.type == pygame.KEYDOWN and not enemies_queue and player.alive == True:
-                player_acted = False
+                act = False
 
                 if event.key in (pygame.K_UP, pygame.K_w):
-                    player_acted, COMM = player.move(0, -1, map, enemies)
+                    act, COMM = player.move(0, -1, map, enemies)
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    player_acted, COMM = player.move(0, 1, map, enemies)
+                    act, COMM = player.move(0, 1, map, enemies)
                 elif event.key in (pygame.K_LEFT, pygame.K_a):
-                    player_acted, COMM = player.move(-1, 0, map, enemies)
+                    act, COMM = player.move(-1, 0, map, enemies)
                 elif event.key in (pygame.K_RIGHT, pygame.K_d):
-                    player_acted, COMM = player.move(1, 0, map, enemies)
+                    act, COMM = player.move(1, 0, map, enemies)
+
+                if act:
+                    player.speed_left-=1
                 
-                if player_acted:
+                if player.speed_left<=0:
+                    player.speed_left=player.speed
+                    player.attacked=False
                     djikstra_map=djikstra(map, player, enemies)
                     #print(*djikstra_map, sep="\n")
                     enemies[:] = [e for e in enemies if e.hp > 0]
                     enemies_queue=list(enemies)
                     last_enemy_move_time=current_time
-        if enemies_queue and current_time-last_enemy_move_time>=ENEMY_DELAY:
-            current_enemy = enemies_queue.pop(0)
-            COMM = current_enemy.move(djikstra_map, player)
-            djikstra_map=djikstra(map, player, enemies)
-            last_enemy_move_time=current_time
+        if enemies_queue and (current_time - last_enemy_move_time >= ENEMY_DELAY):
+            current_enemy = enemies_queue[0] 
+            attacked=False
+            comm = current_enemy.move(djikstra_map, player, enemies)
+            if comm != "":
+                COMM = comm
+                attacked = True
+
+            djikstra_map = djikstra(map, player, enemies)
+            current_enemy_steps += 1
+            last_enemy_move_time = current_time
+
+    
+            if attacked or current_enemy_steps >= current_enemy.speed:
+                enemies_queue.pop(0)       
+                current_enemy_steps = 0 
 
             if player.hp <= 0:
                 COMM = "Umarłeś! Game over!"
@@ -139,7 +162,7 @@ def main():
         draw_game(screen, map, player, enemies)
         draw_UI(screen, player)
         djikstra_map=djikstra(map, player, enemies)
-        draw_djikstra(screen, djikstra_map)
+        #draw_djikstra(screen, djikstra_map)
         pygame.display.flip()
 
         clock.tick(FPS)

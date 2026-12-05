@@ -10,7 +10,9 @@
         "skeleton": {
             "name": "Szkielet",
             "hp": 10,
-            "weapon": "sword"
+            "weapon": "sword",
+            "speed": 4,
+            "vision": 10
         }
     }
 }
