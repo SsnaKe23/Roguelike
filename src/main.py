@@ -2,7 +2,7 @@ import pygame
 import sys
 from random import randint
 from entity import Player, Enemy, Weapon, make_weapon, make_enemy
-from map import djikstra, map_gen, first_empty
+from map import djikstra, map_gen, first_empty, random_chest_location
 
 MAP_WIDTH = 30
 MAP_HEIGHT = 25
@@ -20,8 +20,10 @@ COLOR_GRID = (35, 35, 42)      # Linie siatki
 COLOR_PLAYER = (70, 200, 120)  # Gracz (zielony)
 COLOR_HEART = (255,0,0)        # serce
 COLOR_ENEMY = (220, 65, 75)    # KOLOR WROGA
+COLOR_CHEST = (101, 67, 33)    # kolor skrzynki
 
 COMM = ""
+MAX_CHESTS = 3
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -55,7 +57,17 @@ def spawn_enemy(map:list[list[int]], where:int = 15):
 for _ in range(player.level):
     spawn_enemy(djikstra_map)
 
-def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies = list[Enemy]):
+chests = []
+
+def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number:int):
+    for _ in range(number):
+        new = random_chest_location(map, enemies, player)
+        if new not in chests:
+            chests.append(new)
+
+spawn_chest(map, enemies, player, MAX_CHESTS)
+
+def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies = list[Enemy], chests=list[int,int]):
     screen.fill(COLOR_BG)
 
     for y in range(MAP_HEIGHT):
@@ -79,6 +91,11 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
     for enemy in enemies:
         rect=pygame.Rect(enemy.position[0]*TILE_SIZE, enemy.position[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
         pygame.draw.rect(screen, COLOR_ENEMY, rect)
+        pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+
+    for chest in chests:
+        rect=pygame.Rect(chest[0]*TILE_SIZE, chest[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
+        pygame.draw.rect(screen, COLOR_CHEST, rect)
         pygame.draw.rect(screen, COLOR_GRID, rect, 1)
 
 def draw_UI(screen: pygame.Surface, player: Player):
@@ -159,7 +176,7 @@ def main():
                 COMM = "Umarłeś! Game over!"
                 player.alive=False
 
-        draw_game(screen, map, player, enemies)
+        draw_game(screen, map, player, enemies, chests)
         draw_UI(screen, player)
         djikstra_map=djikstra(map, player, enemies)
         #draw_djikstra(screen, djikstra_map)

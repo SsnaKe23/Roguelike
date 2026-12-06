@@ -113,3 +113,22 @@ def djikstra(map: list[list[int]], player: Player, enemies: list[Enemy]):
     
     return djikstra_map
 
+def random_chest_location(map: list[list[int]], enemies: list[Enemy], player: Player):
+    options = []
+    for y in range(1, len(map)-1):
+        for x in range(1, len(map[0])-1):
+            if map[y][x]==0:
+                wall_counter = 0
+                for y_0 in (-1, 0, 1):
+                    for x_0 in (-1, 0, 1):
+                        if map[y+y_0][x+x_0]==1:
+                            wall_counter+=1
+                if wall_counter == 3:
+                    options.append([x,y])
+    for enemy in enemies:
+        if [enemy.position[0],enemy.position[1]] in options:
+            options.remove([enemy.position[0],enemy.position[1]])
+    if [player.position[0], player.position[1]] in options:
+        options.remove([player.position[0], player.position[1]])
+    return options[randint(0, len(options))-1]
+
