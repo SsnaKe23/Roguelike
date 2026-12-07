@@ -36,8 +36,7 @@ font_ui = pygame.font.SysFont("arial", 20, bold=False)
 map = map_gen(MAP_WIDTH, MAP_HEIGHT)
 empty_x, empty_y = (first_empty(map))
 
-miecz_01 = make_weapon("sejmitar")
-player = Player(20, "Snake", 6, empty_x, empty_y, miecz_01)
+player = Player(20, "Snake", 6, empty_x, empty_y,15,15,14,11,16,13, make_weapon("glewia"))
 enemies = []
 enemies_queue = []
 last_enemy_move_time = 0

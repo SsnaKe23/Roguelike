@@ -1,19 +1,197 @@
 {
     "weapons":{
-        "sejmitar":{
-            "name":"Sejmitar",
+        "maczuga":{
+            "name":"Maczuga",
+            "damage": "1d4",
+            "mod": "str"
+        },
+        "sztylet":{
+            "name":"Sztylet",
+            "damage": "1d4",
+            "mod": "dex"
+        },
+        "maczuga_dwureczna":{
+            "name":"Maczuga dwuręczna",
+            "damage": "1d8",
+            "mod": "str"
+        },
+        "toporek":{
+            "name":"Toporek",
             "damage": "1d6",
+            "mod": "str"
+        },
+        "oszczep":{
+            "name":"Oszczep",
+            "damage": "1d4",
+            "mod": "str"
+        },
+        "lekki_mlot":{
+            "name":"Lekki młot",
+            "damage": "1d4",
+            "mod": "str"
+        },
+        "buzdygan":{
+            "name":"Buzdygan",
+            "damage": "1d6",
+            "mod": "str"
+        },
+        "kostur":{
+            "name":"Kostur",
+            "damage": "1d6",
+            "mod": "str"
+        },
+        "sierp":{
+            "name":"Sierp",
+            "damage": "1d4",
+            "mod": "str"
+        },
+        "wlocznia":{
+            "name":"Włócznia",
+            "damage": "1d6",
+            "mod": "str"
+        },
+        "topor_bitewny": {
+            "name": "Topór bitewny",
+            "damage": "1d8",
+            "mod": "str"
+        },
+        "korbacz": {
+            "name": "Korbacz",
+            "damage": "1d8",
+            "mod": "str"
+        },
+        "glewia": {
+            "name": "Glewia",
+            "damage": "1d10",
+            "mod": "str"
+        },
+        "topor_dwureczny": {
+            "name": "Topór dwuręczny",
+            "damage": "1d12",
+            "mod": "str"
+        },
+        "miecz_dwureczny": {
+            "name": "Miecz dwuręczny",
+            "damage": "2d6",
+            "mod": "str"
+        },
+        "halabarda": {
+            "name": "Halabarda",
+            "damage": "1d10",
+            "mod": "str"
+        },
+        "lanca": {
+            "name": "Lanca",
+            "damage": "1d12",
+            "mod": "str"
+        },
+        "dlugi_miecz": {
+            "name": "Długi miecz",
+            "damage": "1d8",
+            "mod": "str"
+        },
+        "mlot_dwureczny": {
+            "name": "Młot dwuręczny",
+            "damage": "2d6",
+            "mod": "str"
+        },
+        "morgensztern": {
+            "name": "Morgensztern",
+            "damage": "1d8",
+            "mod": "str"
+        },
+        "pika": {
+            "name": "Pika",
+            "damage": "1d10",
+            "mod": "str"
+        },
+        "rapier": {
+            "name": "Rapier",
+            "damage": "1d8",
+            "mod": "dex"
+        },
+        "sejmitar": {
+            "name": "Sejmitar",
+            "damage": "1d6",
+            "mod": "dex"
+        },
+        "krotki_miecz": {
+            "name": "Krótki miecz",
+            "damage": "1d6",
+            "mod": "dex"
+        },
+        "trojzab": {
+            "name": "Trójząb",
+            "damage": "1d6",
+            "mod": "str"
+        },
+        "nadziak": {
+            "name": "Nadziak",
+            "damage": "1d8",
+            "mod": "str"
+        },
+        "mlot_bojowy": {
+            "name": "Młot bojowy",
+            "damage": "1d8",
+            "mod": "str"
+        },
+        "bicz": {
+            "name": "Bicz",
+            "damage": "1d4",
+            "mod": "dex"
+        },
+        "ugryzienie": {
+            "name": "Ugryzienie",
+            "damage": "1d4",
+            "mod": "dex"
+        },
+        "szpony": {
+            "name": "Szpony",
+            "damage": "1d6",
+            "mod": "dex"
+        },
+        "pazury": {
+            "name": "Pazury",
+            "damage": "2d6",
+            "mod": "str"
+        },
+        "wielka_maczuga": {
+            "name": "Wielka maczuga",
+            "damage": "2d8",
             "mod": "str"
         }
     },
 
-    "enemies":{
-        "skeleton": {
-            "name": "Szkielet",
-            "hp": 10,
-            "weapon": "sejmitar",
-            "speed": 4,
-            "vision": 10
+    "enemies": {
+        "szczur": {
+            "name": "Wielki szczur",
+            "hp": 7,
+            "weapon": "ugryzienie",
+            "speed": 5,
+            "vision": 10,
+            "pd": 25,
+            "ac": 12,
+            "str": 7,
+            "dex": 15,
+            "con": 11,
+            "int": 2,
+            "wis": 10,
+            "cha": 4
+        },
+        "kobold": {
+            "name": "Kobold",
+            "hp": 5,
+            "weapon": "sztylet",
+            "speed": 5,
+            "vision": 12,
+            "pd": 25,
+            "ac": 12,
+            "str": 7,
+            "dex": 15,
+            "con": 9,
+            "int": 8,
+            "wis": 7,
+            "cha": 8
         },
         "bandyta": {
             "name": "Bandyta",
@@ -29,6 +207,171 @@
             "int": 10,
             "wis": 10,
             "cha": 10
+        },
+        "goblin": {
+            "name": "Goblin",
+            "hp": 7,
+            "weapon": "sejmitar",
+            "speed": 5,
+            "vision": 12,
+            "pd": 50,
+            "ac": 15,
+            "str": 8,
+            "dex": 14,
+            "con": 10,
+            "int": 10,
+            "wis": 8,
+            "cha": 8
+        },
+        "szkielet": {
+            "name": "Szkielet",
+            "hp": 13,
+            "weapon": "krotki_miecz",
+            "speed": 5,
+            "vision": 12,
+            "pd": 50,
+            "ac": 13,
+            "str": 10,
+            "dex": 14,
+            "con": 15,
+            "int": 6,
+            "wis": 8,
+            "cha": 5
+        },
+        "zombie": {
+            "name": "Zombie",
+            "hp": 22,
+            "weapon": "maczuga",
+            "speed": 3,
+            "vision": 8,
+            "pd": 50,
+            "ac": 8,
+            "str": 13,
+            "dex": 6,
+            "con": 16,
+            "int": 3,
+            "wis": 6,
+            "cha": 5
+        },
+        "ork": {
+            "name": "Ork",
+            "hp": 15,
+            "weapon": "topor_dwureczny",
+            "speed": 5,
+            "vision": 12,
+            "pd": 100,
+            "ac": 13,
+            "str": 16,
+            "dex": 12,
+            "con": 16,
+            "int": 7,
+            "wis": 11,
+            "cha": 10
+        },
+        "hobgoblin": {
+            "name": "Hobgoblin",
+            "hp": 11,
+            "weapon": "dlugi_miecz",
+            "speed": 5,
+            "vision": 12,
+            "pd": 100,
+            "ac": 18,
+            "str": 13,
+            "dex": 12,
+            "con": 12,
+            "int": 10,
+            "wis": 10,
+            "cha": 9
+        },
+        "gnoll": {
+            "name": "Gnoll",
+            "hp": 22,
+            "weapon": "wlocznia",
+            "speed": 5,
+            "vision": 12,
+            "pd": 100,
+            "ac": 15,
+            "str": 14,
+            "dex": 12,
+            "con": 11,
+            "int": 6,
+            "wis": 10,
+            "cha": 7
+        },
+        "niedzwiedz_brunatny": {
+            "name": "Niedźwiedź brunatny",
+            "hp": 34,
+            "weapon": "pazury",
+            "speed": 6,
+            "vision": 10,
+            "pd": 200,
+            "ac": 11,
+            "str": 19,
+            "dex": 10,
+            "con": 16,
+            "int": 2,
+            "wis": 13,
+            "cha": 7
+        },
+        "ogr": {
+            "name": "Ogr",
+            "hp": 59,
+            "weapon": "wielka_maczuga",
+            "speed": 6,
+            "vision": 10,
+            "pd": 450,
+            "ac": 11,
+            "str": 19,
+            "dex": 8,
+            "con": 16,
+            "int": 5,
+            "wis": 7,
+            "cha": 7
+        },
+        "berserker": {
+            "name": "Berserker",
+            "hp": 67,
+            "weapon": "topor_dwureczny",
+            "speed": 5,
+            "vision": 10,
+            "pd": 450,
+            "ac": 13,
+            "str": 16,
+            "dex": 12,
+            "con": 17,
+            "int": 9,
+            "wis": 11,
+            "cha": 9
+        },
+        "sowoniedzwiedz": {
+            "name": "Sowoniedźwiedź",
+            "hp": 59,
+            "weapon": "pazury",
+            "speed": 6,
+            "vision": 12,
+            "pd": 700,
+            "ac": 13,
+            "str": 20,
+            "dex": 12,
+            "con": 17,
+            "int": 3,
+            "wis": 12,
+            "cha": 7
+        },
+        "rycerz": {
+            "name": "Upadły rycerz",
+            "hp": 52,
+            "weapon": "miecz_dwureczny",
+            "speed": 5,
+            "vision": 10,
+            "pd": 700,
+            "ac": 18,
+            "str": 16,
+            "dex": 11,
+            "con": 14,
+            "int": 11,
+            "wis": 11,
+            "cha": 15
         }
     }
 }
