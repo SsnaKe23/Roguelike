@@ -36,15 +36,17 @@ font_ui = pygame.font.SysFont("arial", 20, bold=False)
 map = map_gen(MAP_WIDTH, MAP_HEIGHT)
 empty_x, empty_y = (first_empty(map))
 
-miecz_01 = make_weapon("sword")
-player = Player(20, "Snake", 5, empty_x, empty_y, miecz_01)
+miecz_01 = make_weapon("sejmitar")
+player = Player(20, "Snake", 6, empty_x, empty_y, miecz_01)
 enemies = []
 enemies_queue = []
 last_enemy_move_time = 0
 
 player.level=5
 
-djikstra_map=djikstra(map, player, enemies)
+chests = []
+
+djikstra_map=djikstra(map, player, chests)
 
 def spawn_enemy(map:list[list[int]], where:int = 15):
     x = randint(1,len(map[0])-1)
@@ -52,12 +54,10 @@ def spawn_enemy(map:list[list[int]], where:int = 15):
     while map[y][x]=="x" or map[y][x]<where:
         x = randint(1,len(map[0])-1)
         y = randint(1,len(map)-1)
-    enemies.append(make_enemy("skeleton", x, y))
+    enemies.append(make_enemy("bandyta", x, y))
 
 for _ in range(player.level):
     spawn_enemy(djikstra_map)
-
-chests = []
 
 def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number:int):
     for _ in range(number):
@@ -136,13 +136,13 @@ def main():
                 act = False
 
                 if event.key in (pygame.K_UP, pygame.K_w):
-                    act, COMM = player.move(0, -1, map, enemies)
+                    act, COMM = player.move(0, -1, map, enemies, chests)
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    act, COMM = player.move(0, 1, map, enemies)
+                    act, COMM = player.move(0, 1, map, enemies, chests)
                 elif event.key in (pygame.K_LEFT, pygame.K_a):
-                    act, COMM = player.move(-1, 0, map, enemies)
+                    act, COMM = player.move(-1, 0, map, enemies, chests)
                 elif event.key in (pygame.K_RIGHT, pygame.K_d):
-                    act, COMM = player.move(1, 0, map, enemies)
+                    act, COMM = player.move(1, 0, map, enemies, chests)
 
                 if act:
                     player.speed_left-=1
@@ -150,7 +150,7 @@ def main():
                 if player.speed_left<=0:
                     player.speed_left=player.speed
                     player.attacked=False
-                    djikstra_map=djikstra(map, player, enemies)
+                    djikstra_map=djikstra(map, player, chests)
                     #print(*djikstra_map, sep="\n")
                     enemies[:] = [e for e in enemies if e.hp > 0]
                     enemies_queue=list(enemies)
@@ -163,7 +163,7 @@ def main():
                 COMM = comm
                 attacked = True
 
-            djikstra_map = djikstra(map, player, enemies)
+            djikstra_map = djikstra(map, player, chests)
             current_enemy_steps += 1
             last_enemy_move_time = current_time
 
@@ -178,7 +178,7 @@ def main():
 
         draw_game(screen, map, player, enemies, chests)
         draw_UI(screen, player)
-        djikstra_map=djikstra(map, player, enemies)
+        djikstra_map=djikstra(map, player, chests)
         #draw_djikstra(screen, djikstra_map)
         pygame.display.flip()
 

@@ -86,12 +86,15 @@ def first_empty(map: list[list[int]])->tuple[int, int]:
             if map[y][x]==0:
                 return(x,y)
 
-def djikstra(map: list[list[int]], player: Player, enemies: list[Enemy]):
+def djikstra(map: list[list[int]], player: Player, chests:list[int,int]):
     djikstra_map = [[float('inf') for _ in range(len(map[0]))] for _ in range(len(map))]
     for y in range(0, len(map)):
         for x in range(0, len(map[0])):
             if map[y][x]==1:
                 djikstra_map[y][x]="x"
+
+    for chest in chests:
+        djikstra_map[chest[1]][chest[0]]="x"
     # for enemy in enemies:
     #     djikstra_map[enemy.position[1]][enemy.position[0]]="x"
     djikstra_map[player.position[1]][player.position[0]]=0

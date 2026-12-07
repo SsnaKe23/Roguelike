@@ -5,16 +5,20 @@ with open("data/entity.json", "r", encoding="utf-8") as data_file:
     GAME_DATA = json.load(data_file)
 
 class Weapon():
-    def __init__(self, name: str, damage: int) -> None:
+    def __init__(self, name: str, damage: str, mod: str) -> None:
         self.name = name
-        self.damage = damage
+        self.damage = damage.strip().split("d")
+        self.damage[0]=int(self.damage[0])
+        self.damage[1]=int(self.damage[1])
+        self.mod = mod
+        
 
 def make_weapon(weapon_id: str):
     preset = GAME_DATA["weapons"][weapon_id]
-    return Weapon(preset["name"], preset["damage"])
+    return Weapon(preset["name"], preset["damage"], preset["mod"])
 
 class Player():
-    def __init__(self, hp: int, name: str, speed: int, x: int, y: int, weapon:Weapon=Weapon("fist", 1)) -> None:
+    def __init__(self, hp: int, name: str, speed: int, x: int, y: int, weapon:Weapon=Weapon("fist", "1d4", "str")) -> None:
         self.hp = hp
         self.name = name
         self.position=[x,y]
@@ -26,13 +30,16 @@ class Player():
         self.speed_left=self.speed
         self.attacked=False
 
-    def move(self, x: int, y: int, map: list[list[int]], enemies) ->bool:
+    def move(self, x: int, y: int, map: list[list[int]], enemies, chests: list[int,int]) ->bool:
         if self.position[1]+y>=0 and self.position[1]+y<len(map) and self.position[0]+x>=0 and self.position[0]+x<len(map[0]):
             for enemy in enemies:
                 if enemy.position[0]==self.position[0]+x and enemy.position[1]==self.position[1]+y:
                     if self.attacked == False:
-                        com=(f"Bijesz {enemy.name} za {self.weapon.damage} punktów obrażeń!")
-                        enemy.take_damage(self.weapon.damage)
+                        this_damage = 0
+                        for _ in range(self.weapon.damage[0]):
+                            this_damage+=randint(1,self.weapon.damage[1])
+                        enemy.take_damage(this_damage)
+                        com=(f"Bijesz {enemy.name} za {this_damage} punktów obrażeń!")
                         if enemy.hp<=0:
                             com=(f"Pokonujesz {enemy.name}!")
                             enemies.remove(enemy)
@@ -40,6 +47,10 @@ class Player():
                         return True, com
                     else:
                         return False, "już zaatakowałeś w tej rundzie!"
+
+            for chest in chests:
+                if chest[0]==self.position[0]+x and chest[1]==self.position[1]+y:
+                    return True, "Wlazłeś w skrzynkę"
             
             if map[self.position[1]+y][self.position[0]+x]==0:
                 self.position[0]+=x
@@ -56,7 +67,7 @@ class Player():
         return f"Otrzymales {number} obrażeń"
 
 class Enemy():
-    def __init__(self, hp: int, name: str, speed: int, vision:int, x: int, y: int, weapon:Weapon=Weapon("fist", 1)) -> None:
+    def __init__(self, hp: int, name: str, speed: int, vision:int, x: int, y: int, str:int, dex:int, con:int, int:int, wis:int, cha:int, weapon:Weapon=Weapon("fist", "1d4", "str")) -> None:
         self.hp = hp
         self.name = name
         self.position=[x,y]
@@ -65,6 +76,25 @@ class Enemy():
         self.vision = vision
         self.random_destination = ["r","l","u","d"][randint(0,3)]
         self.random_step_counter = 0
+
+        self.ability = {
+            "str":str,
+            "dex":dex,
+            "con":con,
+            "int":int,
+            "wis":wis,
+            "cha":cha
+        }
+
+        self.ability_mod = {
+            "str":(str-10)//2,
+            "dex":(dex-10)//2,
+            "con":(con-10)//2,
+            "int":(int-10)//2,
+            "wis":(wis-10)//2,
+            "cha":(cha-10)//2
+        }
+        
     def take_damage(self, number: int):
         self.hp-=number
 
@@ -76,6 +106,7 @@ class Enemy():
 
         for enemy in enemies:
             map[enemy.position[1]][enemy.position[0]]="x"
+        
         if x>0:
             opcje.append(map[y][x-1])
         if x<len(map[0])-1:
@@ -90,7 +121,11 @@ class Enemy():
         
         minimum = min(opcje)
         if minimum == 0:
-            comm = player.take_damage(self.weapon.damage)
+            if randint(1,20)+self.ability_mod[self.weapon.mod]>0:
+                this_damage=0
+                for _ in range(self.weapon.damage[0]):
+                    this_damage+=randint(1,self.weapon.damage[1])
+                comm = player.take_damage(this_damage)
         elif minimum <= self.vision:
             if map[y][x-1] == minimum:
                 self.position = [x-1, y]
@@ -123,7 +158,7 @@ class Enemy():
 
 def make_enemy(enemy_id: str, x: int, y:str):
     preset = GAME_DATA["enemies"][enemy_id]
-    return Enemy(preset["hp"], preset["name"], preset["speed"], preset["vision"], x, y, make_weapon(preset["weapon"]))
+    return Enemy(preset["hp"], preset["name"], preset["speed"], preset["vision"], x, y, preset["str"],preset["dex"],preset["con"],preset["int"],preset["wis"],preset["cha"],make_weapon(preset["weapon"]))
 
 class Ring():
     def __init__(self, name: str, ability)->None:

@@ -1,8 +1,9 @@
 {
     "weapons":{
-        "sword":{
-            "name":"Miecz",
-            "damage":10
+        "sejmitar":{
+            "name":"Sejmitar",
+            "damage": "1d6",
+            "mod": "str"
         }
     },
 
@@ -10,9 +11,24 @@
         "skeleton": {
             "name": "Szkielet",
             "hp": 10,
-            "weapon": "sword",
+            "weapon": "sejmitar",
             "speed": 4,
             "vision": 10
+        },
+        "bandyta": {
+            "name": "Bandyta",
+            "hp": 11,
+            "weapon": "sejmitar",
+            "speed": 5,
+            "vision": 10,
+            "pd": 25,
+            "ac": 12,
+            "str": 11,
+            "dex": 12,
+            "con": 12,
+            "int": 10,
+            "wis": 10,
+            "cha": 10
         }
     }
 }
