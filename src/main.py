@@ -2,7 +2,7 @@ import pygame
 import sys
 from random import randint
 from entity import Player, Enemy, Weapon, make_weapon, make_enemy
-from map import djikstra, map_gen, first_empty, random_chest_location
+from map import djikstra, map_gen, first_empty, random_chest_location, last_empty
 
 MAP_WIDTH = 30
 MAP_HEIGHT = 25
@@ -21,6 +21,7 @@ COLOR_PLAYER = (70, 200, 120)  # Gracz (zielony)
 COLOR_HEART = (255,0,0)        # serce
 COLOR_ENEMY = (220, 65, 75)    # KOLOR WROGA
 COLOR_CHEST = (101, 67, 33)    # kolor skrzynki
+COLOR_STAIRS = (75, 190, 235)  # Wyrazisty błękit / cyjan (schody w dół)
 
 COMM = ""
 MAX_CHESTS = 3
@@ -33,19 +34,11 @@ clock = pygame.time.Clock()
 pygame.font.init()  # inicjalizacja modułu czcionek
 font_ui = pygame.font.SysFont("arial", 20, bold=False)
 
-map = map_gen(MAP_WIDTH, MAP_HEIGHT)
-empty_x, empty_y = (first_empty(map))
-
-player = Player(20, "Snake", 6, empty_x, empty_y,15,15,14,11,16,13, make_weapon("glewia"))
-enemies = []
-enemies_queue = []
-last_enemy_move_time = 0
-
-player.level=5
-
-chests = []
-
-djikstra_map=djikstra(map, player, chests)
+def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number:int):
+    for _ in range(number):
+        new = random_chest_location(map, enemies, player)
+        if new not in chests:
+            chests.append(new)
 
 def spawn_enemy(map:list[list[int]], where:int = 15):
     x = randint(1,len(map[0])-1)
@@ -55,18 +48,38 @@ def spawn_enemy(map:list[list[int]], where:int = 15):
         y = randint(1,len(map)-1)
     enemies.append(make_enemy("bandyta", x, y))
 
-for _ in range(player.level):
-    spawn_enemy(djikstra_map)
+def new_flor():
+    global map
+    global player
+    global enemies
+    global enemies_queue
+    global last_enemy_move_time
+    global chests
+    global stairs
 
-def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number:int):
-    for _ in range(number):
-        new = random_chest_location(map, enemies, player)
-        if new not in chests:
-            chests.append(new)
+    map = map_gen(MAP_WIDTH, MAP_HEIGHT)
+    empty_x, empty_y = (first_empty(map))
+    player.position=[empty_x,empty_y]
 
-spawn_chest(map, enemies, player, MAX_CHESTS)
+    enemies = []
+    enemies_queue = []
+    last_enemy_move_time = 0
 
-def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies = list[Enemy], chests=list[int,int]):
+    chests = []
+    stairs = last_empty(map)
+    spawn_chest(map, enemies, player, MAX_CHESTS)
+
+    djikstra_map = djikstra(map, player,chests,stairs)
+    for _ in range(player.level):
+        spawn_enemy(djikstra_map)
+
+player = Player(20, "Snake", 6, 0, 0,15,15,14,11,16,13, make_weapon("glewia"))
+
+player.level=1
+
+new_flor()
+
+def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies:list[Enemy], chests:list[int,int], stairs:tuple[int,int]):
     screen.fill(COLOR_BG)
 
     for y in range(MAP_HEIGHT):
@@ -96,6 +109,11 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
         rect=pygame.Rect(chest[0]*TILE_SIZE, chest[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
         pygame.draw.rect(screen, COLOR_CHEST, rect)
         pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+
+    rect=pygame.Rect(stairs[0]*TILE_SIZE, stairs[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
+    pygame.draw.rect(screen, COLOR_STAIRS, rect)
+    pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+    
 
 def draw_UI(screen: pygame.Surface, player: Player):
     heart_width = 16
@@ -135,21 +153,23 @@ def main():
                 act = False
 
                 if event.key in (pygame.K_UP, pygame.K_w):
-                    act, COMM = player.move(0, -1, map, enemies, chests)
+                    act, COMM = player.move(0, -1, map, enemies, chests, stairs)
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    act, COMM = player.move(0, 1, map, enemies, chests)
+                    act, COMM = player.move(0, 1, map, enemies, chests, stairs)
                 elif event.key in (pygame.K_LEFT, pygame.K_a):
-                    act, COMM = player.move(-1, 0, map, enemies, chests)
+                    act, COMM = player.move(-1, 0, map, enemies, chests, stairs)
                 elif event.key in (pygame.K_RIGHT, pygame.K_d):
-                    act, COMM = player.move(1, 0, map, enemies, chests)
+                    act, COMM = player.move(1, 0, map, enemies, chests, stairs)
 
+                if COMM == "Wchodzisz po schodach":
+                    new_flor()
                 if act:
                     player.speed_left-=1
-                
+                    
                 if player.speed_left<=0:
                     player.speed_left=player.speed
                     player.attacked=False
-                    djikstra_map=djikstra(map, player, chests)
+                    djikstra_map=djikstra(map, player, chests, stairs)
                     #print(*djikstra_map, sep="\n")
                     enemies[:] = [e for e in enemies if e.hp > 0]
                     enemies_queue=list(enemies)
@@ -162,7 +182,7 @@ def main():
                 COMM = comm
                 attacked = True
 
-            djikstra_map = djikstra(map, player, chests)
+            djikstra_map = djikstra(map, player, chests, stairs)
             current_enemy_steps += 1
             last_enemy_move_time = current_time
 
@@ -175,9 +195,9 @@ def main():
                 COMM = "Umarłeś! Game over!"
                 player.alive=False
 
-        draw_game(screen, map, player, enemies, chests)
+        draw_game(screen, map, player, enemies, chests, stairs)
         draw_UI(screen, player)
-        djikstra_map=djikstra(map, player, chests)
+        djikstra_map=djikstra(map, player, chests, stairs)
         #draw_djikstra(screen, djikstra_map)
         pygame.display.flip()
 

@@ -50,7 +50,7 @@ class Player():
 
         self.ac = 10+self.ability_mod["dex"]
 
-    def move(self, x: int, y: int, map: list[list[int]], enemies, chests: list[int,int]) ->bool:
+    def move(self, x: int, y: int, map: list[list[int]], enemies, chests: list[int,int], stairs:tuple[int, int]) ->bool:
         if self.position[1]+y>=0 and self.position[1]+y<len(map) and self.position[0]+x>=0 and self.position[0]+x<len(map[0]):
             for enemy in enemies:
                 if enemy.position[0]==self.position[0]+x and enemy.position[1]==self.position[1]+y:
@@ -77,6 +77,9 @@ class Player():
             for chest in chests:
                 if chest[0]==self.position[0]+x and chest[1]==self.position[1]+y:
                     return True, "Wlazłeś w skrzynkę"
+
+            if stairs[0]==self.position[0]+x and stairs[1]==self.position[1]+y:
+                return True, "Wchodzisz po schodach"
             
             if map[self.position[1]+y][self.position[0]+x]==0:
                 self.position[0]+=x
