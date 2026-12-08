@@ -199,7 +199,7 @@
             "weapon": "sejmitar",
             "speed": 5,
             "vision": 10,
-            "pd": 25,
+            "pd": 250, 
             "ac": 12,
             "str": 11,
             "dex": 12,

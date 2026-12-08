@@ -20,15 +20,18 @@ def make_weapon(weapon_id: str):
 class Player():
     def __init__(self, hp: int, name: str, speed: int, x: int, y: int, str:int, dex:int, con:int, int:int, wis:int, cha:int, weapon:Weapon=Weapon("fist", "1d4", "str")) -> None:
         self.hp = hp
+        self.max_hp = hp
         self.name = name
         self.position=[x,y]
         self.weapon = weapon
         self.equipment = []
         self.level=1
+        self.xp=0
         self.alive=True
         self.speed = speed
         self.speed_left=self.speed
         self.attacked=False
+        self.roll_bonus = 2
 
         self.ability = {
             "str":str,
@@ -50,13 +53,44 @@ class Player():
 
         self.ac = 10+self.ability_mod["dex"]
 
+    XP_THRESHOLDS = {
+        1: 0,
+        2: 300,
+        3: 900,
+        4: 2700,
+        5: 6500,
+        6: 14000,
+        7: 23000,
+        8: 34000,
+        9: 48000,
+        10: 64000,
+    }
+
+    def add_xp(self, ammount: int):
+        self.xp+=ammount
+        next_level = self.level+1
+        if next_level in self.XP_THRESHOLDS:
+            if self.xp >= self.XP_THRESHOLDS[next_level]:
+                self.level+=1
+                self.max_hp += randint(1,6) + self.ability_mod['con']
+                if self.max_hp>50:
+                    self.max_hp=50
+                self.hp+=randint(1,6)
+                if self.hp>self.max_hp:
+                    self.hp=self.max_hp
+                if self.level in [5,9,13,17]:
+                    self.roll_bonus+=1
+                # 4,8,12,16,19 powinno dodawać dwa p do wybranych ability
+                return f"Awansujesz! Wchodzisz na {self.level} poziom!"
+        return ""
+
     def move(self, x: int, y: int, map: list[list[int]], enemies, chests: list[int,int], stairs:tuple[int, int]) ->bool:
         if self.position[1]+y>=0 and self.position[1]+y<len(map) and self.position[0]+x>=0 and self.position[0]+x<len(map[0]):
             for enemy in enemies:
                 if enemy.position[0]==self.position[0]+x and enemy.position[1]==self.position[1]+y:
                     if self.attacked == False:
                         self.attacked=True
-                        attack_roll = randint(1,20)+self.ability_mod[self.weapon.mod]
+                        attack_roll = randint(1,20)+self.ability_mod[self.weapon.mod]+self.roll_bonus
                         print(attack_roll, enemy.ac)
                         if attack_roll>=enemy.ac:
                             this_damage = 0
@@ -68,6 +102,9 @@ class Player():
                             if enemy.hp<=0:
                                 com=(f"Pokonujesz {enemy.name}!")
                                 enemies.remove(enemy)
+                                temp_com = self.add_xp(enemy.pd)
+                                if temp_com!="":
+                                    com = temp_com
                             return True, com
                         else:
                             return True, "Nie udało ci się trafić!"
@@ -76,9 +113,12 @@ class Player():
 
             for chest in chests:
                 if chest[0]==self.position[0]+x and chest[1]==self.position[1]+y:
+                    self.add_xp(5)
+                    chests.remove(chest)
                     return True, "Wlazłeś w skrzynkę"
 
             if stairs[0]==self.position[0]+x and stairs[1]==self.position[1]+y:
+                self.add_xp(5)
                 return True, "Wchodzisz po schodach"
             
             if map[self.position[1]+y][self.position[0]+x]==0:
@@ -96,7 +136,7 @@ class Player():
         return f"Otrzymales {number} obrażeń"
 
 class Enemy():
-    def __init__(self, hp: int, name: str, speed: int, vision:int, x: int, y: int, str:int, dex:int, con:int, int:int, wis:int, cha:int, ac:int, weapon:Weapon=Weapon("fist", "1d4", "str")) -> None:
+    def __init__(self, hp: int, name: str, speed: int, vision:int, x: int, y: int, str:int, dex:int, con:int, int:int, wis:int, cha:int, ac:int, pd:int, weapon:Weapon=Weapon("fist", "1d4", "str")) -> None:
         self.hp = hp
         self.name = name
         self.position=[x,y]
@@ -106,6 +146,7 @@ class Enemy():
         self.random_destination = ["r","l","u","d"][randint(0,3)]
         self.random_step_counter = 0
         self.ac = ac
+        self.pd = pd
 
         self.ability = {
             "str":str,
@@ -191,7 +232,7 @@ class Enemy():
 
 def make_enemy(enemy_id: str, x: int, y:str):
     preset = GAME_DATA["enemies"][enemy_id]
-    return Enemy(preset["hp"], preset["name"], preset["speed"], preset["vision"], x, y, preset["str"],preset["dex"],preset["con"],preset["int"],preset["wis"],preset["cha"],preset["ac"],make_weapon(preset["weapon"]))
+    return Enemy(preset["hp"], preset["name"], preset["speed"], preset["vision"], x, y, preset["str"],preset["dex"],preset["con"],preset["int"],preset["wis"],preset["cha"],preset["ac"],preset["pd"],make_weapon(preset["weapon"]))
 
 class Ring():
     def __init__(self, name: str, ability)->None:

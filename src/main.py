@@ -9,7 +9,7 @@ MAP_HEIGHT = 25
 TILE_SIZE = 32
 
 SCREEN_WIDTH = MAP_WIDTH*TILE_SIZE
-SCREEN_HEIGHT = MAP_HEIGHT*TILE_SIZE+90
+SCREEN_HEIGHT = MAP_HEIGHT*TILE_SIZE+120
 FPS = 60
 ENEMY_DELAY = 75
 
@@ -24,7 +24,8 @@ COLOR_CHEST = (101, 67, 33)    # kolor skrzynki
 COLOR_STAIRS = (75, 190, 235)  # Wyrazisty błękit / cyjan (schody w dół)
 
 COMM = ""
-MAX_CHESTS = 3
+
+FLOOR_COUNTER = 0
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -49,6 +50,7 @@ def spawn_enemy(map:list[list[int]], where:int = 15):
     enemies.append(make_enemy("bandyta", x, y))
 
 def new_flor():
+    global FLOOR_COUNTER
     global map
     global player
     global enemies
@@ -56,6 +58,7 @@ def new_flor():
     global last_enemy_move_time
     global chests
     global stairs
+    FLOOR_COUNTER+=1
 
     map = map_gen(MAP_WIDTH, MAP_HEIGHT)
     empty_x, empty_y = (first_empty(map))
@@ -67,11 +70,14 @@ def new_flor():
 
     chests = []
     stairs = last_empty(map)
-    spawn_chest(map, enemies, player, MAX_CHESTS)
+    chests_number = FLOOR_COUNTER//10+1
+    if chests_number>3: chests_number=3
+    spawn_chest(map, enemies, player, chests_number)
 
     djikstra_map = djikstra(map, player,chests,stairs)
     for _ in range(player.level):
         spawn_enemy(djikstra_map)
+
 
 player = Player(20, "Snake", 6, 0, 0,15,15,14,11,16,13, make_weapon("glewia"))
 
@@ -126,9 +132,20 @@ def draw_UI(screen: pygame.Surface, player: Player):
         text_attacked = "(A)"
     else:
         text_attacked = ""
-    draw_tekst(screen, f"Gracz: {player.name} {' '*4} Poziom: {player.level} {' '*4} Broń: {player.weapon.name} - {player.weapon.damage} {' '*4} Ruchy: {player.speed_left}/{player.speed} {text_attacked}", offset, MAP_HEIGHT*TILE_SIZE+offset)
-    draw_tekst(screen, COMM, offset, MAP_HEIGHT*TILE_SIZE+offset+20)
 
+    start_left_ui = offset
+    start_left_height = MAP_HEIGHT*TILE_SIZE+offset+2*(heart_width+offset)
+    draw_tekst(screen, f"Gracz: {player.name} {' '*4} Poziom: {player.level} {' '*4} Broń: {player.weapon.name} - {player.weapon.damage[0]}d{player.weapon.damage[1]} {' '*4} Ruchy: {player.speed_left}/{player.speed} {text_attacked} {' '*4} Piętro: {FLOOR_COUNTER}", offset, MAP_HEIGHT*TILE_SIZE+offset)
+    draw_tekst(screen, COMM, offset+300, MAP_HEIGHT*TILE_SIZE+offset+20+16)
+    
+    draw_tekst(screen, f"STR: {player.ability['str']}", start_left_ui ,start_left_height, font=pygame.font.SysFont('arial', 17, bold=False))
+    draw_tekst(screen, f"DEX: {player.ability['dex']}", start_left_ui+70 ,start_left_height, font=pygame.font.SysFont('arial', 17, bold=False))
+    draw_tekst(screen, f"CON: {player.ability['con']}", start_left_ui+140 ,start_left_height, font=pygame.font.SysFont('arial', 17, bold=False))
+
+    draw_tekst(screen, f"INT: {player.ability['int']}", start_left_ui ,start_left_height+20, font=pygame.font.SysFont('arial', 17, bold=False))
+    draw_tekst(screen, f"WIS: {player.ability['wis']}", start_left_ui+70 ,start_left_height+20, font=pygame.font.SysFont('arial', 17, bold=False))
+    draw_tekst(screen, f"CHA: {player.ability['cha']}", start_left_ui+140 ,start_left_height+20, font=pygame.font.SysFont('arial', 17, bold=False))
+    
 def draw_tekst(screen: pygame.Surface, text: str, x: int, y:int, color=(255,255,255), font=font_ui):
     text_surface = font.render(text, True, color)
     screen.blit(text_surface, (x, y))
