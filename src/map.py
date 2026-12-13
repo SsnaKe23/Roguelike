@@ -127,20 +127,23 @@ def djikstra(map: list[list[int]], player: Player, chests:list[int,int], stairs:
 
 def random_chest_location(map: list[list[int]], enemies: list[Enemy], player: Player):
     options = []
+    good = [[1,1,1,0,0,0,0,0,0],[0,0,1,0,0,1,0,0,1],[0,0,0,0,0,0,1,1,1],[1,0,0,1,0,0,1,0,0],[1,1,1,1,0,0,1,0,0],[1,1,1,0,0,1,0,0,1], [1,0,0,1,0,0,1,1,1], [0,0,1,0,0,1,1,1,1]]
     for y in range(1, len(map)-1):
         for x in range(1, len(map[0])-1):
             if map[y][x]==0:
-                wall_counter = 0
+                walls = [0 for _ in range(9)]  #lewy górny -> prawy dolny rzędami 
+                a=0
                 for y_0 in (-1, 0, 1):
                     for x_0 in (-1, 0, 1):
                         if map[y+y_0][x+x_0]==1:
-                            wall_counter+=1
-                if wall_counter == 3:
+                            walls[a]=1
+                        a+=1
+                if walls in good:
                     options.append([x,y])
     for enemy in enemies:
         if [enemy.position[0],enemy.position[1]] in options:
             options.remove([enemy.position[0],enemy.position[1]])
     if [player.position[0], player.position[1]] in options:
         options.remove([player.position[0], player.position[1]])
-    return options[randint(0, len(options))-1]
+    return options[randint(0, len(options)-1)]
 

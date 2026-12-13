@@ -1,7 +1,7 @@
 import pygame
 import sys
 from random import randint
-from entity import Player, Enemy, Weapon, make_weapon, make_enemy
+from entity import Player, Enemy, Weapon, make_weapon, make_enemy, choose_enemies
 from map import djikstra, map_gen, first_empty, random_chest_location, last_empty
 
 MAP_WIDTH = 30
@@ -41,13 +41,13 @@ def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number
         if new not in chests:
             chests.append(new)
 
-def spawn_enemy(map:list[list[int]], where:int = 15):
+def spawn_enemy(map:list[list[int]],name, where:int = 15):
     x = randint(1,len(map[0])-1)
     y = randint(1,len(map)-1)
     while map[y][x]=="x" or map[y][x]<where:
         x = randint(1,len(map[0])-1)
         y = randint(1,len(map)-1)
-    enemies.append(make_enemy("bandyta", x, y))
+    enemies.append(make_enemy(name, x, y))
 
 def new_flor():
     global FLOOR_COUNTER
@@ -75,8 +75,9 @@ def new_flor():
     spawn_chest(map, enemies, player, chests_number)
 
     djikstra_map = djikstra(map, player,chests,stairs)
-    for _ in range(player.level):
-        spawn_enemy(djikstra_map)
+    list_to_spawn = choose_enemies(FLOOR_COUNTER*25)
+    for enemy in list_to_spawn:
+        spawn_enemy(djikstra_map, enemy)
 
 
 player = Player(20, "Snake", 6, 0, 0,15,15,14,11,16,13, make_weapon("glewia"))

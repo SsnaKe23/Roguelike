@@ -131,9 +131,9 @@ class Player():
             print("ruch nielegalny")
             return True, ""
 
-    def take_damage(self, number: int):
+    def take_damage(self, number: int, source:str):
         self.hp-=number
-        return f"Otrzymales {number} obrażeń"
+        return f"Otrzymales {number} obrażeń od {source}"
 
 class Enemy():
     def __init__(self, hp: int, name: str, speed: int, vision:int, x: int, y: int, str:int, dex:int, con:int, int:int, wis:int, cha:int, ac:int, pd:int, weapon:Weapon=Weapon("fist", "1d4", "str")) -> None:
@@ -197,7 +197,7 @@ class Enemy():
                 for _ in range(self.weapon.damage[0]):
                     this_damage+=randint(1,self.weapon.damage[1])
                 this_damage+=self.ability_mod[self.weapon.mod]
-                comm = player.take_damage(this_damage)
+                comm = player.take_damage(this_damage, self.name)
             else:
                 comm = f"{self.name} nie trafia!"
         elif minimum <= self.vision:
@@ -234,7 +234,27 @@ def make_enemy(enemy_id: str, x: int, y:str):
     preset = GAME_DATA["enemies"][enemy_id]
     return Enemy(preset["hp"], preset["name"], preset["speed"], preset["vision"], x, y, preset["str"],preset["dex"],preset["con"],preset["int"],preset["wis"],preset["cha"],preset["ac"],preset["pd"],make_weapon(preset["weapon"]))
 
-class Ring():
-    def __init__(self, name: str, ability)->None:
-        self.name = name
-        self.ability = ability
+
+enemies_pd = []
+for enemy in GAME_DATA['enemies']:
+    enemies_pd.append((enemy, GAME_DATA['enemies'][enemy]['pd']))
+
+for _ in range(len(enemies_pd)-1):
+    for i in range(0, len(enemies_pd)-1):
+        if enemies_pd[i][1]<enemies_pd[i+1][1]:
+            enemies_pd[i],enemies_pd[i+1]=enemies_pd[i+1],enemies_pd[i]
+
+def choose_enemies(level_pd):
+    enemies = []
+    options = []
+    while level_pd>0:
+        options = []
+        for enemy in enemies_pd:
+            if enemy[1]<level_pd:
+                options.append(enemy)
+        if options != []:
+            choosed = options[randint(0, len(options)-1)]
+            enemies.append(choosed[0])
+            level_pd-=choosed[1]
+        else: break
+    return enemies
