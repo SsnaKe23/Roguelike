@@ -1,6 +1,8 @@
 import pygame
+import json
 import sys
 from random import randint
+from pathlib import Path
 from entity import Player, Enemy, Weapon, make_weapon, make_enemy, choose_enemies
 from map import djikstra, map_gen, first_empty, random_chest_location, last_empty
 
@@ -34,6 +36,18 @@ clock = pygame.time.Clock()
 
 pygame.font.init()  # inicjalizacja modułu czcionek
 font_ui = pygame.font.SysFont("arial", 20, bold=False)
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+TILESET_DIR = BASE_DIR / "data" / "StonecryptFree_v1.0" / "PNG"
+with open(TILESET_DIR / "tiles.json", "r", encoding="utf-8") as f:
+    data_tiles = json.load(f)
+
+tileset_img = pygame.image.load(TILESET_DIR / "tiles_stone.png").convert_alpha()
+
+variations=[[0 for _ in range(MAP_WIDTH)]for _ in range(MAP_HEIGHT)]
+for row in range(0, MAP_HEIGHT):
+    for col in range(0, MAP_WIDTH):
+        variations[row][col]=randint(0,3)
 
 def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number:int):
     for _ in range(number):
@@ -89,6 +103,9 @@ new_flor()
 def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies:list[Enemy], chests:list[int,int], stairs:tuple[int,int]):
     screen.fill(COLOR_BG)
 
+    basic_tile_size = 16
+    SCALE = 2
+
     for y in range(MAP_HEIGHT):
         for x in range(MAP_WIDTH):
             rect=pygame.Rect(x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE)
@@ -106,6 +123,36 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
                 pygame.draw.rect(screen, COLOR_PLAYER, rect)
 
             pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+
+    
+
+    for y in range(MAP_HEIGHT):
+        for x in range(MAP_WIDTH):
+            rect=pygame.Rect(x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            if map[y][x]==0:
+                floor_info = data_tiles["floors"][variations[y][x]]
+                rect = pygame.Rect(
+                    floor_info["x"] * basic_tile_size,
+                    floor_info["y"] * basic_tile_size,
+                    basic_tile_size,
+                    basic_tile_size
+                )
+            
+                floor_tile = tileset_img.subsurface(rect)
+                floor_tile = pygame.transform.scale(floor_tile, (basic_tile_size * SCALE, basic_tile_size * SCALE))
+            elif map[y][x]==1:
+                wall_info = data_tiles["walls"][0]
+                rect = pygame.Rect(
+                    wall_info["x"] * basic_tile_size,
+                    wall_info["y"] * basic_tile_size,
+                    basic_tile_size,
+                    basic_tile_size
+                )
+            
+                floor_tile = tileset_img.subsurface(rect)
+                floor_tile = pygame.transform.scale(floor_tile, (basic_tile_size * SCALE, basic_tile_size * SCALE))
+            
+            screen.blit(floor_tile, (x*TILE_SIZE, y*TILE_SIZE))
 
     for enemy in enemies:
         rect=pygame.Rect(enemy.position[0]*TILE_SIZE, enemy.position[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)

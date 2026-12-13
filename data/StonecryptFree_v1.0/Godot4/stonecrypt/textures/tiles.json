@@ -1,0 +1,740 @@
+{
+ "tile": 16,
+ "walls": [
+  {
+   "x": 0,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 10,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 11,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 12,
+   "y": 0,
+   "N": false,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 13,
+   "y": 0,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 14,
+   "y": 0,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 15,
+   "y": 0,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 10,
+   "y": 1,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": false,
+   "NW": false
+  },
+  {
+   "x": 11,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 12,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 13,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 14,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": false,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 15,
+   "y": 1,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "N": true,
+   "NE": false,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 8,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 9,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 10,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": false
+  },
+  {
+   "x": 11,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 12,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 13,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": false,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 14,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": true,
+   "S": true,
+   "SW": true,
+   "W": true,
+   "NW": true
+  },
+  {
+   "x": 15,
+   "y": 2,
+   "N": true,
+   "NE": true,
+   "E": true,
+   "SE": false,
+   "S": false,
+   "SW": false,
+   "W": true,
+   "NW": true,
+   "alt": true
+  }
+ ],
+ "floors": [
+  {
+   "x": 0,
+   "y": 3,
+   "kind": "flag_a",
+   "weight": 5.0
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "kind": "flag_b",
+   "weight": 5.0
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "kind": "flag_c",
+   "weight": 5.0
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "kind": "flag_d",
+   "weight": 5.0
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "kind": "cobble",
+   "weight": 0.6
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "kind": "cracked",
+   "weight": 0.0
+  },
+  {
+   "x": 10,
+   "y": 3,
+   "kind": "drain",
+   "weight": 0.0
+  },
+  {
+   "x": 11,
+   "y": 3,
+   "kind": "stairs",
+   "weight": 0.0
+  }
+ ],
+ "extra": [
+  {
+   "x": 0,
+   "y": 4,
+   "kind": "dark"
+  },
+  {
+   "x": 1,
+   "y": 4,
+   "kind": "dark"
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "kind": "pit"
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "kind": "pit"
+  },
+  {
+   "x": 8,
+   "y": 4,
+   "kind": "shadow_top"
+  },
+  {
+   "x": 9,
+   "y": 4,
+   "kind": "shadow_left"
+  },
+  {
+   "x": 10,
+   "y": 4,
+   "kind": "shadow_top_left"
+  },
+  {
+   "x": 11,
+   "y": 4,
+   "kind": "shadow_corner"
+  }
+ ],
+ "props": [
+  {
+   "name": "crate",
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1
+  },
+  {
+   "name": "barrel",
+   "x": 1,
+   "y": 0,
+   "w": 1,
+   "h": 1
+  },
+  {
+   "name": "chest_closed",
+   "x": 2,
+   "y": 0,
+   "w": 1,
+   "h": 1
+  },
+  {
+   "name": "pot",
+   "x": 3,
+   "y": 0,
+   "w": 1,
+   "h": 1
+  },
+  {
+   "name": "skull",
+   "x": 4,
+   "y": 0,
+   "w": 1,
+   "h": 1
+  },
+  {
+   "name": "potion_red",
+   "x": 5,
+   "y": 0,
+   "w": 1,
+   "h": 1
+  }
+ ],
+ "anims": [
+  {
+   "name": "torch",
+   "w": 1,
+   "h": 1,
+   "frames": 4,
+   "file": "anim_torch.png"
+  },
+  {
+   "name": "door_v_stone",
+   "w": 1,
+   "h": 1,
+   "frames": 4,
+   "file": "anim_door_v_stone.png"
+  }
+ ],
+ "themes": [
+  {
+   "name": "stone",
+   "file": "tiles_stone.png"
+  }
+ ]
+}
