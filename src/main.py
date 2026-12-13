@@ -43,6 +43,7 @@ with open(TILESET_DIR / "tiles.json", "r", encoding="utf-8") as f:
     data_tiles = json.load(f)
 
 tileset_img = pygame.image.load(TILESET_DIR / "tiles_stone.png").convert_alpha()
+props_img = pygame.image.load(TILESET_DIR / "props.png").convert_alpha()
 
 variations=[[0 for _ in range(MAP_WIDTH)]for _ in range(MAP_HEIGHT)]
 for row in range(0, MAP_HEIGHT):
@@ -100,73 +101,185 @@ player.level=1
 
 new_flor()
 
+surr_to_wall_index = {}
+
+for idx, w in enumerate(data_tiles["walls"]):
+    if w.get("alt"):
+        continue
+
+    key = (
+        int(w["NW"]),  # 0: lewy górny
+        int(w["N"]),   # 1: górny środkowy
+        int(w["NE"]),  # 2: prawy górny
+        int(w["W"]),   # 3: lewy
+        int(w["E"]),   # 4: prawy
+        int(w["SW"]),  # 5: lewy dolny
+        int(w["S"]),   # 6: dolny środkowy
+        int(w["SE"])   # 7: prawy dolny
+    )
+    surr_to_wall_index[key] = idx
+
+def get_wall_index(surr: list[int]) ->int:
+    nw, n, ne, w, e, sw, s, se = surr
+
+    if nw and n and w:
+        nw = 1
+    else:
+        nw = 0
+
+    if ne and n and e:
+        ne = 1
+    else:
+        ne = 0
+
+    if sw and s and w:
+        sw = 1
+    else:
+        sw = 0
+
+    if se and s and e:
+        se = 1
+    else:
+        se = 0
+
+    key = (nw, n, ne, w, e, sw, s, se)
+    return surr_to_wall_index.get(key, 46)
+
+def draw_tile(group:str, index:int, x, y):
+    tail_info = data_tiles[group][index]
+    rect = pygame.Rect(
+        tail_info["x"] * 16,
+        tail_info["y"] * 16,
+        16,
+        16
+    )
+
+    if group in ["floors", "walls"]:
+        img = tileset_img
+    elif group == "props":
+        img = props_img
+
+    tile = img.subsurface(rect)
+    tile = pygame.transform.scale(tile, (32, 32))
+    screen.blit(tile, (x, y))  
+
 def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies:list[Enemy], chests:list[int,int], stairs:tuple[int,int]):
     screen.fill(COLOR_BG)
 
     basic_tile_size = 16
     SCALE = 2
 
+    #map drawing
     for y in range(MAP_HEIGHT):
         for x in range(MAP_WIDTH):
             rect=pygame.Rect(x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE)
 
-            if map[y][x]==1:
-                color = COLOR_WALL
-            elif map[y][x]==0:
-                color = COLOR_FLOOR
-            elif map[y][x]==2:
-                color=COLOR_ENEMY
-
-            pygame.draw.rect(screen, color, rect)
-
-            if player.position == [x,y]:
-                pygame.draw.rect(screen, COLOR_PLAYER, rect)
-
-            pygame.draw.rect(screen, COLOR_GRID, rect, 1)
-
-    
-
-    for y in range(MAP_HEIGHT):
-        for x in range(MAP_WIDTH):
-            rect=pygame.Rect(x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            #floor draving
             if map[y][x]==0:
-                floor_info = data_tiles["floors"][variations[y][x]]
-                rect = pygame.Rect(
-                    floor_info["x"] * basic_tile_size,
-                    floor_info["y"] * basic_tile_size,
-                    basic_tile_size,
-                    basic_tile_size
-                )
-            
-                floor_tile = tileset_img.subsurface(rect)
-                floor_tile = pygame.transform.scale(floor_tile, (basic_tile_size * SCALE, basic_tile_size * SCALE))
-            elif map[y][x]==1:
-                wall_info = data_tiles["walls"][0]
-                rect = pygame.Rect(
-                    wall_info["x"] * basic_tile_size,
-                    wall_info["y"] * basic_tile_size,
-                    basic_tile_size,
-                    basic_tile_size
-                )
-            
-                floor_tile = tileset_img.subsurface(rect)
-                floor_tile = pygame.transform.scale(floor_tile, (basic_tile_size * SCALE, basic_tile_size * SCALE))
-            
-            screen.blit(floor_tile, (x*TILE_SIZE, y*TILE_SIZE))
+                draw_tile("floors",variations[y][x],x*TILE_SIZE, y*TILE_SIZE)
 
+            #walls drawing
+            elif map[y][x]==1:
+                surr = [5 for _ in range(8)] #lewy gorny - > prawy dolny rzędami    #0 ozn puste, 1 - ścianę
+                if y==0:
+                    for k in [0,1,2]:
+                        surr[k]=1
+                    surr[6]=map[y+1][x]
+                    if x==0:
+                        surr[3]=1
+                        surr[5]=1
+
+                        surr[4]=map[y][x+1]
+                        surr[7]=map[y+1][x+1]
+                    elif x==MAP_WIDTH-1:
+                        surr[4]=1
+                        surr[7]=1
+
+                        surr[3]=map[y][x-1]
+                        surr[5]=map[y+1][x-1]
+                    else:
+                        surr[3]=map[y][x-1]
+                        surr[4]=map[y][x+1]
+                        surr[5]=map[y+1][x-1]
+                        surr[7]=map[y+1][x+1]
+
+                elif y == MAP_HEIGHT-1:              
+                    for k in [5,6,7]:
+                        surr[k]=1
+                    surr[1]=map[y-1][x]
+                    if x==0:
+                        surr[0]=1
+                        surr[3]=1
+
+                        surr[2]=map[y-1][x+1]
+                        surr[4]=map[y][x+1]
+                    elif x==MAP_WIDTH-1:
+                        surr[2]=1
+                        surr[4]=1 
+
+                        surr[0]=map[y-1][x-1]
+                        surr[3]=map[y][x-1]
+                    else:
+                        surr[0]=map[y-1][x-1]
+                        surr[2]=map[y-1][x+1]
+                        surr[3]=map[y][x-1]
+                        surr[4]=map[y][x+1]   
+
+                elif x==0:
+                    for k in [0,3,5]:
+                        surr[k]=1
+                    surr[4]=map[y][x+1]
+                    surr[1]=map[y-1][x]
+                    surr[2]=map[y-1][x+1]
+                    surr[6]=map[y+1][x]
+                    surr[7]=map[y+1][x+1]
+
+                elif x==MAP_WIDTH-1:
+                    for k in [2,4,7]:
+                        surr[k]=1
+                    surr[0]=map[y-1][x-1]
+                    surr[1]=map[y-1][x]
+                    surr[3]=map[y][x-1]
+                    surr[6]=map[y+1][x]
+                    surr[5]=map[y+1][x-1] 
+
+                else:
+                    surr[0]=map[y-1][x-1]
+                    surr[1]=map[y-1][x]
+                    surr[2]=map[y-1][x+1]
+                    surr[3]=map[y][x-1]
+                    surr[4]=map[y][x+1]
+                    surr[5]=map[y+1][x-1]
+                    surr[6]=map[y+1][x]
+                    surr[7]=map[y+1][x+1]     
+
+                draw_tile("walls",get_wall_index(surr),x*TILE_SIZE, y*TILE_SIZE)
+
+    #enemy draving
     for enemy in enemies:
         rect=pygame.Rect(enemy.position[0]*TILE_SIZE, enemy.position[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
         pygame.draw.rect(screen, COLOR_ENEMY, rect)
         pygame.draw.rect(screen, COLOR_GRID, rect, 1)
 
+    #chest drawing
     for chest in chests:
-        rect=pygame.Rect(chest[0]*TILE_SIZE, chest[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
-        pygame.draw.rect(screen, COLOR_CHEST, rect)
-        pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+        draw_tile("props",2,chest[0]*TILE_SIZE, chest[1]*TILE_SIZE)
 
-    rect=pygame.Rect(stairs[0]*TILE_SIZE, stairs[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
-    pygame.draw.rect(screen, COLOR_STAIRS, rect)
-    pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+    #stairs drawing
+    draw_tile("floors",7,stairs[0]*TILE_SIZE, stairs[1]*TILE_SIZE) 
+
+    #player draving
+    player_info = data_tiles["floors"][7]
+    rect = pygame.Rect(
+        player_info["x"] * basic_tile_size,
+        player_info["y"] * basic_tile_size,
+        basic_tile_size,
+        basic_tile_size
+    )
+
+    player_tile = tileset_img.subsurface(rect)
+    player_tile = pygame.transform.scale(player_tile, (basic_tile_size * SCALE, basic_tile_size * SCALE))
+    screen.blit(player_tile, (player.position[0]*TILE_SIZE, player.position[1]*TILE_SIZE))   
     
 
 def draw_UI(screen: pygame.Surface, player: Player):
