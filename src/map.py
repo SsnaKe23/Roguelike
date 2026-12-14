@@ -1,8 +1,9 @@
 from entity import Player, Enemy
 from random import randint
+from pathlib import Path
+import json
 
 def map_gen(width:int, height:int)->list[list[int]]:
-    empty_sum = 0
     min_w = 4
     min_h = 4
     max_w = 7
@@ -103,9 +104,6 @@ def djikstra(map: list[list[int]], player: Player, chests:list[int,int], stairs:
         djikstra_map[chest[1]][chest[0]]="x"
 
     djikstra_map[stairs[1]][stairs[0]]="x"
-    
-    # for enemy in enemies:
-    #     djikstra_map[enemy.position[1]][enemy.position[0]]="x"
     djikstra_map[player.position[1]][player.position[0]]=0
 
     def djikstra_rek(map: list[list[int]], x, y, i=0):
@@ -125,7 +123,7 @@ def djikstra(map: list[list[int]], player: Player, chests:list[int,int], stairs:
     
     return djikstra_map
 
-def random_chest_location(map: list[list[int]], enemies: list[Enemy], player: Player):
+def random_chest_location(map: list[list[int]], enemies: list[Enemy], player: Player, stairs:list[int,int]):
     options = []
     good = [[1,1,1,0,0,0,0,0,0],[0,0,1,0,0,1,0,0,1],[0,0,0,0,0,0,1,1,1],[1,0,0,1,0,0,1,0,0],[1,1,1,1,0,0,1,0,0],[1,1,1,0,0,1,0,0,1], [1,0,0,1,0,0,1,1,1], [0,0,1,0,0,1,1,1,1]]
     for y in range(1, len(map)-1):
@@ -145,5 +143,146 @@ def random_chest_location(map: list[list[int]], enemies: list[Enemy], player: Pl
             options.remove([enemy.position[0],enemy.position[1]])
     if [player.position[0], player.position[1]] in options:
         options.remove([player.position[0], player.position[1]])
+    if [stairs[0], stairs[1]] in options:
+        options.remove([stairs[0], stairs[1]])
     return options[randint(0, len(options)-1)]
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+TILESET_DIR = BASE_DIR / "data" / "StonecryptFree_v1.0" / "PNG"
+with open(TILESET_DIR / "tiles.json", "r", encoding="utf-8") as f:
+    data_tiles = json.load(f)
+
+surr_to_wall_index = {}
+
+for idx, w in enumerate(data_tiles["walls"]):
+    if w.get("alt"):
+        continue
+
+    key = (
+        int(w["NW"]),  # 0: lewy górny
+        int(w["N"]),   # 1: górny środkowy
+        int(w["NE"]),  # 2: prawy górny
+        int(w["W"]),   # 3: lewy
+        int(w["E"]),   # 4: prawy
+        int(w["SW"]),  # 5: lewy dolny
+        int(w["S"]),   # 6: dolny środkowy
+        int(w["SE"])   # 7: prawy dolny
+    )
+    surr_to_wall_index[key] = idx
+
+def get_wall_index(surr: list[int]) ->int:
+    nw, n, ne, w, e, sw, s, se = surr
+
+    if nw and n and w:
+        nw = 1
+    else:
+        nw = 0
+
+    if ne and n and e:
+        ne = 1
+    else:
+        ne = 0
+
+    if sw and s and w:
+        sw = 1
+    else:
+        sw = 0
+
+    if se and s and e:
+        se = 1
+    else:
+        se = 0
+
+    key = (nw, n, ne, w, e, sw, s, se)
+    return surr_to_wall_index.get(key, 46)
+
+def make_map_index_to_draw(map: list[list[int]], MAP_HEIGHT:int, MAP_WIDTH:int):
+    variations=[[0 for _ in range(MAP_WIDTH)]for _ in range(MAP_HEIGHT)]
+    for row in range(0, MAP_HEIGHT):
+        for col in range(0, MAP_WIDTH):
+            variations[row][col]=randint(0,3)
+
+    map_index_to_draw=[[0 for _ in range(MAP_WIDTH)] for _ in range(MAP_HEIGHT)]
+    for y in range(MAP_HEIGHT):
+        for x in range(MAP_WIDTH):
+            #floor draving
+            if map[y][x]==0:
+                map_index_to_draw[y][x]=["floors",variations[y][x]]
+
+            #walls drawing
+            elif map[y][x]==1:
+                surr = [5 for _ in range(8)] #lewy gorny - > prawy dolny rzędami    #0 ozn puste, 1 - ścianę
+                if y==0:
+                    for k in [0,1,2]:
+                        surr[k]=1
+                    surr[6]=map[y+1][x]
+                    if x==0:
+                        surr[3]=1
+                        surr[5]=1
+
+                        surr[4]=map[y][x+1]
+                        surr[7]=map[y+1][x+1]
+                    elif x==MAP_WIDTH-1:
+                        surr[4]=1
+                        surr[7]=1
+
+                        surr[3]=map[y][x-1]
+                        surr[5]=map[y+1][x-1]
+                    else:
+                        surr[3]=map[y][x-1]
+                        surr[4]=map[y][x+1]
+                        surr[5]=map[y+1][x-1]
+                        surr[7]=map[y+1][x+1]
+
+                elif y == MAP_HEIGHT-1:              
+                    for k in [5,6,7]:
+                        surr[k]=1
+                    surr[1]=map[y-1][x]
+                    if x==0:
+                        surr[0]=1
+                        surr[3]=1
+
+                        surr[2]=map[y-1][x+1]
+                        surr[4]=map[y][x+1]
+                    elif x==MAP_WIDTH-1:
+                        surr[2]=1
+                        surr[4]=1 
+
+                        surr[0]=map[y-1][x-1]
+                        surr[3]=map[y][x-1]
+                    else:
+                        surr[0]=map[y-1][x-1]
+                        surr[2]=map[y-1][x+1]
+                        surr[3]=map[y][x-1]
+                        surr[4]=map[y][x+1]   
+
+                elif x==0:
+                    for k in [0,3,5]:
+                        surr[k]=1
+                    surr[4]=map[y][x+1]
+                    surr[1]=map[y-1][x]
+                    surr[2]=map[y-1][x+1]
+                    surr[6]=map[y+1][x]
+                    surr[7]=map[y+1][x+1]
+
+                elif x==MAP_WIDTH-1:
+                    for k in [2,4,7]:
+                        surr[k]=1
+                    surr[0]=map[y-1][x-1]
+                    surr[1]=map[y-1][x]
+                    surr[3]=map[y][x-1]
+                    surr[6]=map[y+1][x]
+                    surr[5]=map[y+1][x-1] 
+
+                else:
+                    surr[0]=map[y-1][x-1]
+                    surr[1]=map[y-1][x]
+                    surr[2]=map[y-1][x+1]
+                    surr[3]=map[y][x-1]
+                    surr[4]=map[y][x+1]
+                    surr[5]=map[y+1][x-1]
+                    surr[6]=map[y+1][x]
+                    surr[7]=map[y+1][x+1]     
+
+                map_index_to_draw[y][x]=["walls",get_wall_index(surr)]
+    return map_index_to_draw

@@ -4,7 +4,7 @@ import sys
 from random import randint
 from pathlib import Path
 from entity import Player, Enemy, Weapon, make_weapon, make_enemy, choose_enemies
-from map import djikstra, map_gen, first_empty, random_chest_location, last_empty
+from map import djikstra, map_gen, first_empty, random_chest_location, last_empty, make_map_index_to_draw
 
 MAP_WIDTH = 30
 MAP_HEIGHT = 25
@@ -44,15 +44,11 @@ with open(TILESET_DIR / "tiles.json", "r", encoding="utf-8") as f:
 
 tileset_img = pygame.image.load(TILESET_DIR / "tiles_stone.png").convert_alpha()
 props_img = pygame.image.load(TILESET_DIR / "props.png").convert_alpha()
+map_index_to_draw = []
 
-variations=[[0 for _ in range(MAP_WIDTH)]for _ in range(MAP_HEIGHT)]
-for row in range(0, MAP_HEIGHT):
-    for col in range(0, MAP_WIDTH):
-        variations[row][col]=randint(0,3)
-
-def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number:int):
+def spawn_chest(map: list[list[int]], enemies:list[Enemy], player:Player, number:int, stairs:list[int, int]):
     for _ in range(number):
-        new = random_chest_location(map, enemies, player)
+        new = random_chest_location(map, enemies, player, stairs)
         if new not in chests:
             chests.append(new)
 
@@ -73,26 +69,30 @@ def new_flor():
     global last_enemy_move_time
     global chests
     global stairs
+    global map_index_to_draw
     FLOOR_COUNTER+=1
 
     map = map_gen(MAP_WIDTH, MAP_HEIGHT)
     empty_x, empty_y = (first_empty(map))
     player.position=[empty_x,empty_y]
+    stairs = last_empty(map)
 
     enemies = []
     enemies_queue = []
     last_enemy_move_time = 0
 
     chests = []
-    stairs = last_empty(map)
-    chests_number = FLOOR_COUNTER//10+1
-    if chests_number>3: chests_number=3
-    spawn_chest(map, enemies, player, chests_number)
 
     djikstra_map = djikstra(map, player,chests,stairs)
     list_to_spawn = choose_enemies(FLOOR_COUNTER*25)
     for enemy in list_to_spawn:
         spawn_enemy(djikstra_map, enemy)
+
+    chests_number = FLOOR_COUNTER//10+1
+    if chests_number>3: chests_number=3
+    spawn_chest(map, enemies, player, chests_number, stairs)
+
+    map_index_to_draw = make_map_index_to_draw(map, MAP_HEIGHT, MAP_WIDTH)
 
 
 player = Player(20, "Snake", 6, 0, 0,15,15,14,11,16,13, make_weapon("glewia"))
@@ -100,50 +100,6 @@ player = Player(20, "Snake", 6, 0, 0,15,15,14,11,16,13, make_weapon("glewia"))
 player.level=1
 
 new_flor()
-
-surr_to_wall_index = {}
-
-for idx, w in enumerate(data_tiles["walls"]):
-    if w.get("alt"):
-        continue
-
-    key = (
-        int(w["NW"]),  # 0: lewy górny
-        int(w["N"]),   # 1: górny środkowy
-        int(w["NE"]),  # 2: prawy górny
-        int(w["W"]),   # 3: lewy
-        int(w["E"]),   # 4: prawy
-        int(w["SW"]),  # 5: lewy dolny
-        int(w["S"]),   # 6: dolny środkowy
-        int(w["SE"])   # 7: prawy dolny
-    )
-    surr_to_wall_index[key] = idx
-
-def get_wall_index(surr: list[int]) ->int:
-    nw, n, ne, w, e, sw, s, se = surr
-
-    if nw and n and w:
-        nw = 1
-    else:
-        nw = 0
-
-    if ne and n and e:
-        ne = 1
-    else:
-        ne = 0
-
-    if sw and s and w:
-        sw = 1
-    else:
-        sw = 0
-
-    if se and s and e:
-        se = 1
-    else:
-        se = 0
-
-    key = (nw, n, ne, w, e, sw, s, se)
-    return surr_to_wall_index.get(key, 46)
 
 def draw_tile(group:str, index:int, x, y):
     tail_info = data_tiles[group][index]
@@ -172,88 +128,7 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
     #map drawing
     for y in range(MAP_HEIGHT):
         for x in range(MAP_WIDTH):
-            rect=pygame.Rect(x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE)
-
-            #floor draving
-            if map[y][x]==0:
-                draw_tile("floors",variations[y][x],x*TILE_SIZE, y*TILE_SIZE)
-
-            #walls drawing
-            elif map[y][x]==1:
-                surr = [5 for _ in range(8)] #lewy gorny - > prawy dolny rzędami    #0 ozn puste, 1 - ścianę
-                if y==0:
-                    for k in [0,1,2]:
-                        surr[k]=1
-                    surr[6]=map[y+1][x]
-                    if x==0:
-                        surr[3]=1
-                        surr[5]=1
-
-                        surr[4]=map[y][x+1]
-                        surr[7]=map[y+1][x+1]
-                    elif x==MAP_WIDTH-1:
-                        surr[4]=1
-                        surr[7]=1
-
-                        surr[3]=map[y][x-1]
-                        surr[5]=map[y+1][x-1]
-                    else:
-                        surr[3]=map[y][x-1]
-                        surr[4]=map[y][x+1]
-                        surr[5]=map[y+1][x-1]
-                        surr[7]=map[y+1][x+1]
-
-                elif y == MAP_HEIGHT-1:              
-                    for k in [5,6,7]:
-                        surr[k]=1
-                    surr[1]=map[y-1][x]
-                    if x==0:
-                        surr[0]=1
-                        surr[3]=1
-
-                        surr[2]=map[y-1][x+1]
-                        surr[4]=map[y][x+1]
-                    elif x==MAP_WIDTH-1:
-                        surr[2]=1
-                        surr[4]=1 
-
-                        surr[0]=map[y-1][x-1]
-                        surr[3]=map[y][x-1]
-                    else:
-                        surr[0]=map[y-1][x-1]
-                        surr[2]=map[y-1][x+1]
-                        surr[3]=map[y][x-1]
-                        surr[4]=map[y][x+1]   
-
-                elif x==0:
-                    for k in [0,3,5]:
-                        surr[k]=1
-                    surr[4]=map[y][x+1]
-                    surr[1]=map[y-1][x]
-                    surr[2]=map[y-1][x+1]
-                    surr[6]=map[y+1][x]
-                    surr[7]=map[y+1][x+1]
-
-                elif x==MAP_WIDTH-1:
-                    for k in [2,4,7]:
-                        surr[k]=1
-                    surr[0]=map[y-1][x-1]
-                    surr[1]=map[y-1][x]
-                    surr[3]=map[y][x-1]
-                    surr[6]=map[y+1][x]
-                    surr[5]=map[y+1][x-1] 
-
-                else:
-                    surr[0]=map[y-1][x-1]
-                    surr[1]=map[y-1][x]
-                    surr[2]=map[y-1][x+1]
-                    surr[3]=map[y][x-1]
-                    surr[4]=map[y][x+1]
-                    surr[5]=map[y+1][x-1]
-                    surr[6]=map[y+1][x]
-                    surr[7]=map[y+1][x+1]     
-
-                draw_tile("walls",get_wall_index(surr),x*TILE_SIZE, y*TILE_SIZE)
+            draw_tile(map_index_to_draw[y][x][0],map_index_to_draw[y][x][1],x*TILE_SIZE, y*TILE_SIZE)
 
     #enemy draving
     for enemy in enemies:
