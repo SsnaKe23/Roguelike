@@ -1,6 +1,7 @@
 import pygame
 import json
 import sys
+import os
 from random import randint
 from pathlib import Path
 from entity import Player, Enemy, Weapon, make_weapon, make_enemy, choose_enemies
@@ -132,9 +133,15 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
 
     #enemy draving
     for enemy in enemies:
-        rect=pygame.Rect(enemy.position[0]*TILE_SIZE, enemy.position[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
-        pygame.draw.rect(screen, COLOR_ENEMY, rect)
-        pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+        # rect=pygame.Rect(enemy.position[0]*TILE_SIZE, enemy.position[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
+        # pygame.draw.rect(screen, COLOR_ENEMY, rect)
+        # pygame.draw.rect(screen, COLOR_GRID, rect, 1)
+
+        print(enemy.name)
+        
+        enemy_token_path = os.path.join(BASE_DIR, "data", "tokens", f"{enemy.name}.png")
+        enemy_img = pygame.image.load(enemy_token_path).convert_alpha()
+        screen.blit(enemy_img, (enemy.position[0] * TILE_SIZE, enemy.position[1] * TILE_SIZE))
 
     #chest drawing
     for chest in chests:
@@ -143,18 +150,9 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
     #stairs drawing
     draw_tile("floors",7,stairs[0]*TILE_SIZE, stairs[1]*TILE_SIZE) 
 
-    #player draving
-    player_info = data_tiles["floors"][7]
-    rect = pygame.Rect(
-        player_info["x"] * basic_tile_size,
-        player_info["y"] * basic_tile_size,
-        basic_tile_size,
-        basic_tile_size
-    )
-
-    player_tile = tileset_img.subsurface(rect)
-    player_tile = pygame.transform.scale(player_tile, (basic_tile_size * SCALE, basic_tile_size * SCALE))
-    screen.blit(player_tile, (player.position[0]*TILE_SIZE, player.position[1]*TILE_SIZE))   
+    player_token_path = os.path.join(BASE_DIR, "data", "tokens", "player.png")
+    player_img = pygame.image.load(player_token_path).convert_alpha()
+    screen.blit(player_img, (player.position[0] * TILE_SIZE, player.position[1] * TILE_SIZE))
     
 
 def draw_UI(screen: pygame.Surface, player: Player):
