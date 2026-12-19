@@ -32,6 +32,7 @@ class Player():
         self.speed_left=self.speed
         self.attacked=False
         self.roll_bonus = 2
+        self.perception = 10
 
         self.ability = {
             "str":str,
@@ -169,7 +170,7 @@ class Enemy():
     def take_damage(self, number: int):
         self.hp-=number
 
-    def move(self, map: list[list[int]], player: Player, enemies) -> str:
+    def move(self, map: list[list[int]], player: Player, enemies, chests:list[int, int], stairs:tuple[int,int]) -> str:
         comm = ""
         x=self.position[0]
         y=self.position[1]
@@ -177,6 +178,11 @@ class Enemy():
 
         for enemy in enemies:
             map[enemy.position[1]][enemy.position[0]]="x"
+
+        for chest in chests:
+            map[chest[1]][chest[0]]="x"
+
+        map[stairs[1]][stairs[0]]="x"
         
         if x>0:
             opcje.append(map[y][x-1])
