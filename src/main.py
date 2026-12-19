@@ -17,14 +17,9 @@ FPS = 60
 ENEMY_DELAY = 75
 
 COLOR_BG = (20, 20, 25)        # Ciemne tło
-COLOR_FLOOR = (50, 50, 60)     # Podłoga
-COLOR_WALL = (100, 100, 115)   # Ściana
-COLOR_GRID = (35, 35, 42)      # Linie siatki
-COLOR_PLAYER = (70, 200, 120)  # Gracz (zielony)
 COLOR_HEART = (255,0,0)        # serce
-COLOR_ENEMY = (220, 65, 75)    # KOLOR WROGA
-COLOR_CHEST = (101, 67, 33)    # kolor skrzynki
-COLOR_STAIRS = (75, 190, 235)  # Wyrazisty błękit / cyjan (schody w dół)
+COLOR_FOG_UNEXPLORED = (12, 12, 16)          # Nieodkryte: prawie czarne, z lekkim granatem pod Twoje tło
+COLOR_FOG_EXPLORED = (15, 15, 22, 165)       # Odkryte (poza wzrokiem): ciemny półprzezroczysty filtr (alfa 165/255)
 
 COMM = ""
 
@@ -71,7 +66,10 @@ def new_flor():
     global chests
     global stairs
     global map_index_to_draw
+    global visited
     FLOOR_COUNTER+=1
+
+    visited=[[0 for _ in range(MAP_WIDTH)] for _ in range(MAP_HEIGHT)]
 
     map = map_gen(MAP_WIDTH, MAP_HEIGHT)
     empty_x, empty_y = (first_empty(map))
@@ -120,11 +118,8 @@ def draw_tile(group:str, index:int, x, y):
     tile = pygame.transform.scale(tile, (32, 32))
     screen.blit(tile, (x, y))  
 
-def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enemies:list[Enemy], chests:list[int,int], stairs:tuple[int,int]):
+def draw_game(screen: pygame.Surface, player: Player, enemies:list[Enemy], chests:list[int,int], stairs:tuple[int,int], djikstra_map:list[list[int]]):
     screen.fill(COLOR_BG)
-
-    basic_tile_size = 16
-    SCALE = 2
 
     #map drawing
     for y in range(MAP_HEIGHT):
@@ -133,15 +128,10 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
 
     #enemy draving
     for enemy in enemies:
-        # rect=pygame.Rect(enemy.position[0]*TILE_SIZE, enemy.position[1]*TILE_SIZE, TILE_SIZE, TILE_SIZE)
-        # pygame.draw.rect(screen, COLOR_ENEMY, rect)
-        # pygame.draw.rect(screen, COLOR_GRID, rect, 1)
-
-        print(enemy.name)
-        
-        enemy_token_path = os.path.join(BASE_DIR, "data", "tokens", f"{enemy.name}.png")
-        enemy_img = pygame.image.load(enemy_token_path).convert_alpha()
-        screen.blit(enemy_img, (enemy.position[0] * TILE_SIZE, enemy.position[1] * TILE_SIZE))
+        if djikstra_map[enemy.position[1]][enemy.position[0]]<=player.perception:
+            enemy_token_path = os.path.join(BASE_DIR, "data", "tokens", f"{enemy.name}.png")
+            enemy_img = pygame.image.load(enemy_token_path).convert_alpha()
+            screen.blit(enemy_img, (enemy.position[0] * TILE_SIZE, enemy.position[1] * TILE_SIZE))
 
     #chest drawing
     for chest in chests:
@@ -158,14 +148,17 @@ def draw_game(screen: pygame.Surface, map: list[list[int]], player: Player, enem
 def draw_UI(screen: pygame.Surface, player: Player):
     heart_width = 16
     offset = 5
+    path = os.path.join(BASE_DIR, "data", "tokens", "heart.png")
+    img = pygame.image.load(path).convert_alpha()
+    
     for i in range(player.hp):
         layer=i//10
-        rect=pygame.Rect(SCREEN_WIDTH-heart_width-offset-(heart_width+offset)*i+layer*(10*(heart_width+offset)),MAP_HEIGHT*TILE_SIZE+offset+layer*(heart_width+offset), heart_width, heart_width)
-        pygame.draw.rect(screen, COLOR_HEART, rect)
+        screen.blit(img, (SCREEN_WIDTH-heart_width-offset-(heart_width+offset)*i+layer*(10*(heart_width+offset)),MAP_HEIGHT*TILE_SIZE+offset+layer*(heart_width+offset)))
     if player.attacked==False:
         text_attacked = "(A)"
     else:
         text_attacked = ""
+    
 
     start_left_ui = offset
     start_left_height = MAP_HEIGHT*TILE_SIZE+offset+2*(heart_width+offset)
@@ -179,6 +172,28 @@ def draw_UI(screen: pygame.Surface, player: Player):
     draw_tekst(screen, f"INT: {player.ability['int']}", start_left_ui ,start_left_height+20, font=pygame.font.SysFont('arial', 17, bold=False))
     draw_tekst(screen, f"WIS: {player.ability['wis']}", start_left_ui+70 ,start_left_height+20, font=pygame.font.SysFont('arial', 17, bold=False))
     draw_tekst(screen, f"CHA: {player.ability['cha']}", start_left_ui+140 ,start_left_height+20, font=pygame.font.SysFont('arial', 17, bold=False))
+
+def draw_fogg(djikstra_map:list[int,int], visited:list[list[int]], player:Player):
+    radius=player.perception
+    for y in range(MAP_HEIGHT):
+        for x in range(MAP_WIDTH):
+            if djikstra_map[y][x]!="x":
+                if djikstra_map[y][x]<=radius:
+                    if visited[y][x]==0:
+                        visited[y][x]=1
+                elif djikstra_map[y][x]>radius and visited[y][x]==1:
+                    fog_explored_tile = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
+                    fog_explored_tile.fill((15, 15, 22, 130))
+                    screen.blit(fog_explored_tile, (x*TILE_SIZE, y*TILE_SIZE))
+                else:
+                    fog_unexplored_tile = pygame.Surface((TILE_SIZE, TILE_SIZE))
+                    fog_unexplored_tile.fill((12, 12, 16))
+                    screen.blit(fog_unexplored_tile, (x*TILE_SIZE, y*TILE_SIZE))
+            else:
+                fog_unexplored_tile = pygame.Surface((TILE_SIZE, TILE_SIZE))
+                fog_unexplored_tile.fill((12, 12, 16))
+                screen.blit(fog_unexplored_tile, (x*TILE_SIZE, y*TILE_SIZE))
+    
     
 def draw_tekst(screen: pygame.Surface, text: str, x: int, y:int, color=(255,255,255), font=font_ui):
     text_surface = font.render(text, True, color)
@@ -194,6 +209,8 @@ def main():
     global enemies_queue
     running = True
     current_enemy_steps = 0 
+    djikstra_map=djikstra(map, player, chests, stairs)
+    needs_to_redraw=True
     while running:
         current_time = pygame.time.get_ticks()
         for event in pygame.event.get():
@@ -214,8 +231,12 @@ def main():
 
                 if COMM == "Wchodzisz po schodach":
                     new_flor()
+                    djikstra_map=djikstra(map, player, chests, stairs)
+                    needs_to_redraw=True
                 if act:
                     player.speed_left-=1
+                    djikstra_map=djikstra(map, player, chests, stairs)
+                    needs_to_redraw=True
                     
                 if player.speed_left<=0:
                     player.speed_left=player.speed
@@ -228,7 +249,8 @@ def main():
         if enemies_queue and (current_time - last_enemy_move_time >= ENEMY_DELAY):
             current_enemy = enemies_queue[0] 
             attacked=False
-            comm = current_enemy.move(djikstra_map, player, enemies)
+            comm = current_enemy.move(djikstra_map, player, enemies, chests, stairs)
+            needs_to_redraw=True
             if comm != "":
                 COMM = comm
                 attacked = True
@@ -246,11 +268,13 @@ def main():
                 COMM = "Umarłeś! Game over!"
                 player.alive=False
 
-        draw_game(screen, map, player, enemies, chests, stairs)
-        draw_UI(screen, player)
-        djikstra_map=djikstra(map, player, chests, stairs)
-        #draw_djikstra(screen, djikstra_map)
-        pygame.display.flip()
+        if needs_to_redraw:
+            draw_game(screen, player, enemies, chests, stairs, djikstra_map)
+            draw_UI(screen, player)
+            draw_fogg(djikstra_map, visited, player)
+            #draw_djikstra(screen, djikstra_map)
+            pygame.display.flip()
+            needs_to_redraw=False
 
         clock.tick(FPS)
 

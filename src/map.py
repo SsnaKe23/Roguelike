@@ -100,10 +100,10 @@ def djikstra(map: list[list[int]], player: Player, chests:list[int,int], stairs:
             if map[y][x]==1:
                 djikstra_map[y][x]="x"
 
-    for chest in chests:
-        djikstra_map[chest[1]][chest[0]]="x"
+    # for chest in chests:
+    #     djikstra_map[chest[1]][chest[0]]="x"
 
-    djikstra_map[stairs[1]][stairs[0]]="x"
+    # djikstra_map[stairs[1]][stairs[0]]="x"
     djikstra_map[player.position[1]][player.position[0]]=0
 
     def djikstra_rek(map: list[list[int]], x, y, i=0):
