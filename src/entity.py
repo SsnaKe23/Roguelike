@@ -13,9 +13,24 @@ class Weapon():
         self.mod = mod
         
 
-def make_weapon(weapon_id: str):
+def make_weapon(weapon_id: str)->Weapon:
     preset = GAME_DATA["weapons"][weapon_id]
     return Weapon(preset["name"], preset["damage"], preset["mod"])
+
+weapons_to_pick = []
+for weapon in GAME_DATA['weapons']:
+    if weapon not in ["ugryzienie", "szpony", "pazury"]:
+        max_damage_temp=GAME_DATA['weapons'][weapon]['damage'].split("d")
+        max_damage=int(max_damage_temp[0])*int(max_damage_temp[1])
+        weapons_to_pick.append((weapon, max_damage))
+
+weapons_to_pick.sort(key=lambda wiersz: wiersz[1])
+
+def pick_a_weapon(chance:int)->str:
+    number = randint(0,3+chance)
+    if number>=len(weapons_to_pick):
+        number=len(weapons_to_pick)-1
+    return weapons_to_pick[number][0]
 
 class Player():
     def __init__(self, hp: int, name: str, speed: int, x: int, y: int, str:int, dex:int, con:int, int:int, wis:int, cha:int, weapon:Weapon=Weapon("fist", "1d4", "str")) -> None:
@@ -116,7 +131,7 @@ class Player():
                 if chest[0]==self.position[0]+x and chest[1]==self.position[1]+y:
                     self.add_xp(5)
                     chests.remove(chest)
-                    return True, "Wlazłeś w skrzynkę"
+                    return False, "Skrzynia:"
 
             if stairs[0]==self.position[0]+x and stairs[1]==self.position[1]+y:
                 self.add_xp(5)
