@@ -1,0 +1,32 @@
+{
+    "hp": 8,
+    "max_hp": 25,
+    "name": "Snake",
+    "weapon": "Trójząb",
+    "lavel": 2,
+    "xp": 775,
+    "alive": true,
+    "speed": 6,
+    "speed_left": 6,
+    "attacked": false,
+    "roll_bonus": 2,
+    "perception": 10,
+    "ability": {
+        "str": 15,
+        "dex": 15,
+        "con": 14,
+        "int": 11,
+        "wis": 16,
+        "cha": 13
+    },
+    "ability_mod": {
+        "str": 2,
+        "dex": 2,
+        "con": 2,
+        "int": 0,
+        "wis": 3,
+        "cha": 1
+    },
+    "ac": 12,
+    "floor": 10
+}

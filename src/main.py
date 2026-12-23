@@ -6,6 +6,7 @@ from random import randint
 from pathlib import Path
 from entity import Player, Enemy, Weapon, make_weapon, make_enemy, choose_enemies, pick_a_weapon
 from map import djikstra, map_gen, first_empty, random_chest_location, last_empty, make_map_index_to_draw
+from saving import save
 
 FOGG = True
 
@@ -216,6 +217,7 @@ def draw_djikstra(screen: pygame.Surface, map: list[list[int]]):
 
 def main():
     global COMM
+    global FLOOR_COUNTER
     global enemies_queue
     running = True
     current_enemy_steps = 0 
@@ -250,6 +252,19 @@ def main():
                         act, COMM = player.move(-1, 0, map, enemies, chests, stairs)
                     elif event.key in (pygame.K_RIGHT, pygame.K_d):
                         act, COMM = player.move(1, 0, map, enemies, chests, stairs)
+                    elif event.key == pygame.K_z:
+                        save(player, FLOOR_COUNTER)
+                        COMM = "Zapisano!"
+                        needs_to_redraw=True
+                    elif event.key == pygame.K_l:
+                        player.load()
+                        with open("data/save.json", "r", encoding="utf-8") as save_file:
+                            dict_save = json.load(save_file)
+                            FLOOR_COUNTER = dict_save["floor"]-1
+                        COMM = "Wczytano!"
+                        new_flor()
+                        djikstra_map=djikstra(map, player, chests, stairs)
+                        needs_to_redraw=True
 
                     if COMM == "Wchodzisz po schodach":
                         new_flor()

@@ -39,7 +39,6 @@ class Player():
         self.name = name
         self.position=[x,y]
         self.weapon = weapon
-        self.equipment = []
         self.level=1
         self.xp=0
         self.alive=True
@@ -81,6 +80,13 @@ class Player():
         9: 48000,
         10: 64000,
     }
+
+    def load(self):
+        with open("data/save.json", "r", encoding="utf-8") as save_file:
+            dict_save = json.load(save_file)
+            for key in dict_save:
+                if key not in ["floor", "weapon"]:
+                    setattr(self, key, dict_save[key])
 
     def add_xp(self, ammount: int):
         self.xp+=ammount
